@@ -89,12 +89,15 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
   };
 
   // Check permissions
+  // Admin can edit/delete ALL announcements
+  // Tehničar can edit/delete ONLY their own announcements (author_id === user.id)
+  // Others cannot edit/delete
   const canEdit = user?.role === 'Administrator' || 
-    (user?.role === 'Tehničar' && announcement?.author_id === user?.userId);
+    (user?.role === 'Tehničar' && announcement?.author_id === user?.id);
   const canDelete = user?.role === 'Administrator' || 
-    (user?.role === 'Tehničar' && announcement?.author_id === user?.userId);
+    (user?.role === 'Tehničar' && announcement?.author_id === user?.id);
   const canPublish = user?.role === 'Administrator' || 
-    (user?.role === 'Tehničar' && announcement?.author_id === user?.userId);
+    (user?.role === 'Tehničar' && announcement?.author_id === user?.id);
 
   if (loading) {
     return (
@@ -161,7 +164,7 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
               {announcement.is_published ? (
                 <>
                   <EyeOff size={16} className="mr-1" />
-                  Ukloni objavu
+                  Sakrij
                 </>
               ) : (
                 <>

@@ -14,15 +14,15 @@ import {
   Megaphone, 
   HardDrive, 
   RefreshCw,
-  AlertCircle,
-  Server
+  AlertCircle
 } from 'lucide-react';
 import { useTranslation } from '../../context/TranslationContext';
 import { getDashboardStats, getRecentActivity } from '../../services/dashboardService';
 import StatCard from '../../components/dashboard/StatCard';
 import TicketStatsCard from '../../components/dashboard/TicketStatsCard';
 import RecentAnnouncementsWidget from '../../components/dashboard/RecentAnnouncementsWidget';
-import ExternalServiceStatusWidget from '../../components/dashboard/ExternalServiceStatusWidget';
+import AverageResolutionTimeCard from '../../components/dashboard/AverageResolutionTimeCard';
+import TechnicianWorkloadWidget from '../../components/dashboard/TechnicianWorkloadWidget';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -43,6 +43,7 @@ const DashboardPage = () => {
   const hasFullAccess = role === 'Tehničar' || role === 'Administrator';
   const canViewTickets = role !== 'Posjetitelj';
   const isPosjetitelj = role === 'Posjetitelj';
+  const isAdministrator = role === 'Administrator';
 
   /**
    * Fetch dashboard statistics and recent activity from API
@@ -223,7 +224,7 @@ const DashboardPage = () => {
           </div>
         )}
 
-        {/* Statistics Grid */}
+        {/* Statistics Grid - First Row: Objave, IT Resursi, Prosječno vrijeme */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {/* Announcements Card - All roles can see published announcements */}
           {stats?.announcements && (
@@ -250,20 +251,24 @@ const DashboardPage = () => {
               variant="success"
             />
           )}
+
+          {/* Average Resolution Time - Only for Administrator */}
+          {isAdministrator && stats?.averageResolutionTime !== undefined && (
+            <AverageResolutionTimeCard avgResolutionTime={stats.averageResolutionTime} />
+          )}
         </div>
 
-        {/* Detailed Ticket Statistics - Hidden for Posjetitelj */}
+        {/* Detailed Ticket Statistics - Compact Version */}
         {canViewTickets && stats?.tickets && (
           <div className="mb-8">
-            <h2 className="text-2xl font-bold text-white mb-4">Pregled tiketa</h2>
-            <TicketStatsCard ticketStats={stats.tickets} />
+            <TicketStatsCard ticketStats={stats.tickets} compact={true} />
           </div>
         )}
 
-        {/* External Service Status - Only for Tehničar and Administrator */}
-        {hasFullAccess && stats?.externalServices && stats.externalServices.length > 0 && (
+        {/* Technician Workload - Full Width for Administrator */}
+        {isAdministrator && stats?.technicianWorkload && (
           <div className="mb-8">
-            <ExternalServiceStatusWidget services={stats.externalServices} />
+            <TechnicianWorkloadWidget workloadData={stats.technicianWorkload} />
           </div>
         )}
 

@@ -14,11 +14,13 @@ import Select from '../common/Select';
 import Button from '../common/Button';
 import { workflowSchema } from '../../schemas/workflowSchemas';
 import { Plus, Trash2 } from 'lucide-react';
+import { getUsersByRole } from '../../services/userService';
 
 const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }) => {
   const { t } = useTranslation();
   const isEditing = !!workflow;
   const [selectedTriggerType, setSelectedTriggerType] = useState(workflow?.triggerType || 'ticket_created');
+  const [technicians, setTechnicians] = useState([]);
 
   const {
     register,
@@ -35,7 +37,7 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
       isEnabled: workflow?.isEnabled ?? true,
       triggerType: workflow?.triggerType || 'ticket_created',
       triggerConfig: workflow?.triggerConfig || {},
-      actions: workflow?.actions || [{ type: 'send_notification', config: {} }]
+      actions: workflow?.actions || [{ type: 'update_ticket_status', config: {} }]
     }
   });
 
@@ -46,6 +48,19 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
 
   const watchedTriggerType = watch('triggerType');
   const watchedActions = watch('actions');
+
+  // Fetch technicians for assignment dropdown
+  useEffect(() => {
+    const fetchTechnicians = async () => {
+      try {
+        const technicianUsers = await getUsersByRole('Tehničar');
+        setTechnicians(technicianUsers);
+      } catch (error) {
+        console.error('Error fetching technicians:', error);
+      }
+    };
+    fetchTechnicians();
+  }, []);
 
   // Update selected trigger type when form value changes
   useEffect(() => {
@@ -94,10 +109,6 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
   const cleanActionConfig = (actionType, config) => {
     const cleaned = {};
     switch (actionType) {
-      case 'send_notification':
-        cleaned.recipientRole = config.recipientRole;
-        cleaned.messageTemplate = config.messageTemplate;
-        break;
       case 'update_ticket_status':
         cleaned.newStatus = config.newStatus;
         break;
@@ -125,7 +136,6 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
   ];
 
   const actionTypeOptions = [
-    { value: 'send_notification', label: t('workflows.actionTypes.send_notification') },
     { value: 'update_ticket_status', label: t('workflows.actionTypes.update_ticket_status') },
     { value: 'assign_technician', label: t('workflows.actionTypes.assign_technician') },
     { value: 'create_announcement', label: t('workflows.actionTypes.create_announcement') }
@@ -133,10 +143,10 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
 
   const priorityOptions = [
     { value: '', label: 'Svi prioriteti' },
-    { value: 'Niska', label: 'Niska' },
-    { value: 'Srednja', label: 'Srednja' },
-    { value: 'Visoka', label: 'Visoka' },
-    { value: 'Hitna', label: 'Hitna' }
+    { value: 'Niski', label: 'Niski' },
+    { value: 'Srednji', label: 'Srednji' },
+    { value: 'Visoki', label: 'Visoki' },
+    { value: 'Hitni', label: 'Hitni' }
   ];
 
   const statusOptions = [
@@ -287,32 +297,6 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
     const actionConfig = watchedActions[index]?.config || {};
     
     switch (actionType) {
-      case 'send_notification':
-        return (
-          <div className="space-y-4 mt-4">
-            <Select
-              label="Uloga primatelja"
-              name={`actions.${index}.config.recipientRole`}
-              options={roleOptions}
-              required
-              error={errors.actions?.[index]?.config?.recipientRole?.message}
-              {...register(`actions.${index}.config.recipientRole`)}
-            />
-            <Textarea
-              label="Predložak poruke"
-              name={`actions.${index}.config.messageTemplate`}
-              placeholder="Npr: Novi ticket: {{ticket.title}}"
-              rows={3}
-              required
-              error={errors.actions?.[index]?.config?.messageTemplate?.message}
-              {...register(`actions.${index}.config.messageTemplate`)}
-            />
-            <p className="text-xs text-gray-400">
-              Varijable: {'{'}{'{'} ticket.title {'}'}{'}'}, {'{'}{'{'} ticket.id {'}'}{'}'}, {'{'}{'{'} ticket.priority {'}'}{'}'}
-            </p>
-          </div>
-        );
-
       case 'update_ticket_status':
         return (
           <div className="space-y-4 mt-4">
@@ -339,10 +323,17 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
               {...register(`actions.${index}.config.assignmentStrategy`)}
             />
             {actionConfig.assignmentStrategy === 'specific' && (
-              <Input
-                label="ID tehničara"
+              <Select
+                label="Tehničar"
                 name={`actions.${index}.config.technicianId`}
-                placeholder="UUID tehničara"
+                options={[
+                  { value: '', label: 'Odaberi tehničara' },
+                  ...technicians.map(tech => ({
+                    value: tech.id,
+                    label: `${tech.firstName} ${tech.lastName} (${tech.email})`
+                  }))
+                ]}
+                required
                 error={errors.actions?.[index]?.config?.technicianId?.message}
                 {...register(`actions.${index}.config.technicianId`)}
               />
@@ -446,7 +437,7 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
         </div>
       </div>
 
-      {/* Trigger Configuration Section */}
+      {/* Okidač Configuration Section */}
       <div className="space-y-4">
         <h3 className="text-lg font-medium text-white border-b border-gray-700 pb-2">
           Konfiguracija okidača

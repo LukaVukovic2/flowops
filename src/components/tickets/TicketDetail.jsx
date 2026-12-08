@@ -14,7 +14,7 @@ import LoadingSkeleton from '../common/LoadingSkeleton';
 import TicketForm from './TicketForm';
 import TicketHistory from './TicketHistory';
 import TicketComments from './TicketComments';
-import { formatDateTime } from '../../utils/dateFormatter';
+import { formatDateTime, formatRelativeTime } from '../../utils/dateFormatter';
 import { useAuth } from '../../hooks/useAuth';
 import {
   getTicketById,
@@ -113,11 +113,11 @@ const TicketDetail = ({ ticketId, onClose, onUpdate, onDelete }) => {
   };
 
   const statusOptions = [
-    { value: 'Nova', label: 'Nova' },
+    { value: 'Novo', label: 'Novo' },
     { value: 'U radu', label: 'U radu' },
     { value: 'Na čekanju', label: 'Na čekanju' },
-    { value: 'Riješena', label: 'Riješena' },
-    { value: 'Zatvorena', label: 'Zatvorena' }
+    { value: 'Riješeno', label: 'Riješeno' },
+    { value: 'Zatvoreno', label: 'Zatvoreno' }
   ];
 
   if (loading) {
@@ -205,8 +205,8 @@ const TicketDetail = ({ ticketId, onClose, onUpdate, onDelete }) => {
           <div className="flex items-center gap-2">
             <Clock size={16} />
             <span>
-              <strong className="text-gray-300">Kreirano:</strong>{' '}
-              {formatDateTime(ticket.createdAt)}
+              <strong className="text-gray-300">Kreirano</strong>{' '}
+              {formatRelativeTime(ticket.createdAt)}
             </span>
           </div>
 
@@ -214,8 +214,8 @@ const TicketDetail = ({ ticketId, onClose, onUpdate, onDelete }) => {
             <div className="flex items-center gap-2">
               <Clock size={16} />
               <span>
-                <strong className="text-gray-300">Ažurirano:</strong>{' '}
-                {formatDateTime(ticket.updatedAt)}
+                <strong className="text-gray-300">Ažurirano</strong>{' '}
+                {formatRelativeTime(ticket.updatedAt)}
               </span>
             </div>
           )}
@@ -227,6 +227,47 @@ const TicketDetail = ({ ticketId, onClose, onUpdate, onDelete }) => {
         <h3 className="text-lg font-semibold text-white mb-3">Opis</h3>
         <p className="text-gray-300 whitespace-pre-wrap">{ticket.description}</p>
       </div>
+
+      {/* Attachment */}
+      {ticket.attachmentUrl && (
+        <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-white mb-3">Prilog</h3>
+          {ticket.attachmentUrl.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+            <div className="space-y-2">
+              <img
+                src={ticket.attachmentUrl}
+                alt="Prilog tiketa"
+                className="max-w-full h-auto rounded-lg border border-gray-600 cursor-pointer hover:opacity-90 transition-opacity"
+                style={{ maxHeight: '300px', maxWidth: '400px' }}
+                onClick={() => window.open(ticket.attachmentUrl, '_blank')}
+              />
+              <a
+                href={ticket.attachmentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 text-sm"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                Otvori u punoj veličini
+              </a>
+            </div>
+          ) : (
+            <a
+              href={ticket.attachmentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Preuzmi prilog
+            </a>
+          )}
+        </div>
+      )}
 
       {/* History */}
       <TicketHistory ticketId={ticketId} />

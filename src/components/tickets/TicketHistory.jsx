@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Clock, User, FileText, AlertCircle } from 'lucide-react';
-import { formatDateTime } from '../../utils/dateFormatter';
+import { formatDateTime, formatRelativeTime } from '../../utils/dateFormatter';
 import { getTicketHistory } from '../../services/ticketService';
 
 const TicketHistory = ({ ticketId }) => {
@@ -179,7 +179,7 @@ const TicketHistory = ({ ticketId }) => {
                   )}
                   <div className="flex items-center gap-1">
                     <Clock size={12} />
-                    <span>{formatDateTime(entry.created_at)}</span>
+                    <span>{formatRelativeTime(entry.created_at)}</span>
                   </div>
                 </div>
               </div>

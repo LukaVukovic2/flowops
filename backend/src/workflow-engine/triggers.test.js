@@ -27,7 +27,7 @@ describe('TicketCreatedEvaluator', () => {
     const eventData = {
       id: 'ticket-1',
       priority: 'Visoka',
-      status: 'Nova'
+      status: 'Novo'
     };
 
     const result = await evaluator.evaluate({}, eventData);
@@ -38,7 +38,7 @@ describe('TicketCreatedEvaluator', () => {
     const eventData = {
       id: 'ticket-1',
       priority: 'Visoka',
-      status: 'Nova'
+      status: 'Novo'
     };
 
     const result = await evaluator.evaluate(null, eventData);
@@ -51,25 +51,25 @@ describe('TicketCreatedEvaluator', () => {
     // Matching priority
     let result = await evaluator.evaluate(config, {
       priority: 'Visoka',
-      status: 'Nova'
+      status: 'Novo'
     });
     assert.strictEqual(result, true);
 
     // Non-matching priority
     result = await evaluator.evaluate(config, {
       priority: 'Niska',
-      status: 'Nova'
+      status: 'Novo'
     });
     assert.strictEqual(result, false);
   });
 
   it('should filter by status correctly', async () => {
-    const config = { status: 'Nova' };
+    const config = { status: 'Novo' };
     
     // Matching status
     let result = await evaluator.evaluate(config, {
       priority: 'Visoka',
-      status: 'Nova'
+      status: 'Novo'
     });
     assert.strictEqual(result, true);
 
@@ -84,13 +84,13 @@ describe('TicketCreatedEvaluator', () => {
   it('should filter by both priority and status', async () => {
     const config = {
       priority: 'Visoka',
-      status: 'Nova'
+      status: 'Novo'
     };
     
     // Both match
     let result = await evaluator.evaluate(config, {
       priority: 'Visoka',
-      status: 'Nova'
+      status: 'Novo'
     });
     assert.strictEqual(result, true);
 
@@ -104,7 +104,7 @@ describe('TicketCreatedEvaluator', () => {
     // Status matches, priority doesn't
     result = await evaluator.evaluate(config, {
       priority: 'Niska',
-      status: 'Nova'
+      status: 'Novo'
     });
     assert.strictEqual(result, false);
   });
@@ -124,7 +124,7 @@ describe('TicketStatusChangedEvaluator', () => {
   it('should trigger for all status changes when no config specified', async () => {
     const eventData = {
       ticketId: 'ticket-1',
-      oldStatus: 'Nova',
+      oldStatus: 'Novo',
       newStatus: 'U radu'
     };
 
@@ -133,11 +133,11 @@ describe('TicketStatusChangedEvaluator', () => {
   });
 
   it('should filter by fromStatus correctly', async () => {
-    const config = { fromStatus: 'Nova' };
+    const config = { fromStatus: 'Novo' };
     
     // Matching fromStatus
     let result = await evaluator.evaluate(config, {
-      oldStatus: 'Nova',
+      oldStatus: 'Novo',
       newStatus: 'U radu'
     });
     assert.strictEqual(result, true);
@@ -145,24 +145,24 @@ describe('TicketStatusChangedEvaluator', () => {
     // Non-matching fromStatus
     result = await evaluator.evaluate(config, {
       oldStatus: 'U radu',
-      newStatus: 'Riješena'
+      newStatus: 'Riješeno'
     });
     assert.strictEqual(result, false);
   });
 
   it('should filter by toStatus correctly', async () => {
-    const config = { toStatus: 'Riješena' };
+    const config = { toStatus: 'Riješeno' };
     
     // Matching toStatus
     let result = await evaluator.evaluate(config, {
       oldStatus: 'U radu',
-      newStatus: 'Riješena'
+      newStatus: 'Riješeno'
     });
     assert.strictEqual(result, true);
 
     // Non-matching toStatus
     result = await evaluator.evaluate(config, {
-      oldStatus: 'Nova',
+      oldStatus: 'Novo',
       newStatus: 'U radu'
     });
     assert.strictEqual(result, false);
@@ -170,21 +170,21 @@ describe('TicketStatusChangedEvaluator', () => {
 
   it('should filter by both fromStatus and toStatus', async () => {
     const config = {
-      fromStatus: 'Nova',
+      fromStatus: 'Novo',
       toStatus: 'U radu'
     };
     
     // Both match
     let result = await evaluator.evaluate(config, {
-      oldStatus: 'Nova',
+      oldStatus: 'Novo',
       newStatus: 'U radu'
     });
     assert.strictEqual(result, true);
 
     // fromStatus matches, toStatus doesn't
     result = await evaluator.evaluate(config, {
-      oldStatus: 'Nova',
-      newStatus: 'Riješena'
+      oldStatus: 'Novo',
+      newStatus: 'Riješeno'
     });
     assert.strictEqual(result, false);
 

@@ -69,18 +69,18 @@ const AssetList = ({ onAssetClick, onCreateClick }) => {
 
   const typeOptions = [
     { value: '', label: 'Svi tipovi' },
-    { value: 'Hardware', label: 'Hardware' },
-    { value: 'Software', label: 'Software' },
-    { value: 'Network', label: 'Mreža' },
-    { value: 'Peripheral', label: 'Periferija' }
+    { value: 'Hardver', label: 'Hardver' },
+    { value: 'Softver', label: 'Softver' },
+    { value: 'Mrežna oprema', label: 'Mreža oprema' },
+    { value: 'Periferija', label: 'Periferija' }
   ];
 
   const statusOptions = [
     { value: '', label: 'Svi statusi' },
-    { value: 'Active', label: 'Aktivno' },
-    { value: 'Inactive', label: 'Neaktivno' },
-    { value: 'Maintenance', label: 'Održavanje' },
-    { value: 'Retired', label: 'Ukinuto' }
+    { value: 'Aktivno', label: 'Aktivno' },
+    { value: 'Neaktivno', label: 'Neaktivno' },
+    { value: 'Održavanje', label: 'Održavanje' },
+    { value: 'Otpisano', label: 'Otpisano' }
   ];
 
   // Filter assets locally by search term

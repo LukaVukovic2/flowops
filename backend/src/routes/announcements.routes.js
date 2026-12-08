@@ -131,6 +131,22 @@ router.delete(
 // ==================== ANNOUNCEMENT ROUTES ====================
 
 /**
+ * GET /api/v1/announcements/public
+ * Get published announcements for public view (no authentication required)
+ * Requirements: Public access to announcements
+ */
+router.get(
+  '/public',
+  [
+    query('categoryId').optional().isUUID().withMessage('Nevažeći ID kategorije'),
+    query('page').optional().isInt({ min: 1 }).withMessage('Nevažeći broj stranice'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Nevažeće ograničenje'),
+  ],
+  validate,
+  getAnnouncementsList
+);
+
+/**
  * GET /api/v1/announcements
  * List announcements with filtering
  * - Public/Registrirani_Korisnik: Only published announcements

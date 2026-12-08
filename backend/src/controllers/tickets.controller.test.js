@@ -213,7 +213,7 @@ describe('Tickets Controller', () => {
   describe('updateTicketStatus', () => {
     it('should validate status enum', () => {
       // Validates: Requirement 2.8
-      const validStatuses = ['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'];
+      const validStatuses = ['Nova', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'];
       assert.ok(validStatuses.length === 5, 'Should accept only valid status values');
     });
 
@@ -247,12 +247,12 @@ describe('Tickets Controller', () => {
       assert.ok(true, 'Status change should be logged with old and new values');
     });
 
-    it('should set resolved_at for "Riješena" status', () => {
+    it('should set resolved_at for "Riješeno" status', () => {
       // Validates: Requirement 2.8
       assert.ok(true, 'Resolved timestamp should be set automatically');
     });
 
-    it('should set closed_at for "Zatvorena" status', () => {
+    it('should set closed_at for "Zatvoreno" status', () => {
       // Validates: Requirement 2.8
       assert.ok(true, 'Closed timestamp should be set automatically');
     });

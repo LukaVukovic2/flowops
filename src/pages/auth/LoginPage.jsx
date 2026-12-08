@@ -13,6 +13,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../context/TranslationContext';
 import { loginSchema } from '../../schemas/authSchemas';
 import { Button, Input } from '../../components/common';
+import { PublicNavbar } from '../../components/layout';
 
 /**
  * LoginPage Component
@@ -70,7 +71,12 @@ const LoginPage = () => {
   const displayError = serverError || authError;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-900 px-4 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Header Navigation */}
+      <PublicNavbar />
+
+      {/* Login Form */}
+      <div className="flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full space-y-8">
         {/* Header */}
         <div className="text-center">
@@ -156,11 +162,7 @@ const LoginPage = () => {
             </p>
           </div>
         </div>
-
-        {/* Footer */}
-        <p className="text-center text-gray-500 text-sm">
-          &copy; 2026 FlowOps. {t('auth.copyright')}
-        </p>
+      </div>
       </div>
     </div>
   );

@@ -5,8 +5,8 @@
 import React from 'react';
 
 const STATUS_CONFIG = {
-  'Nova': {
-    label: 'Nova',
+  'Novo': {
+    label: 'Novo',
     className: 'bg-blue-500/20 text-blue-300 border-blue-500/30'
   },
   'U radu': {
@@ -17,31 +17,31 @@ const STATUS_CONFIG = {
     label: 'Na čekanju',
     className: 'bg-orange-500/20 text-orange-300 border-orange-500/30'
   },
-  'Riješena': {
-    label: 'Riješena',
+  'Riješeno': {
+    label: 'Riješeno',
     className: 'bg-green-500/20 text-green-300 border-green-500/30'
   },
-  'Zatvorena': {
-    label: 'Zatvorena',
+  'Zatvoreno': {
+    label: 'Zatvoreno',
     className: 'bg-gray-500/20 text-gray-300 border-gray-500/30'
   }
 };
 
 const PRIORITY_CONFIG = {
-  'Niska': {
-    label: 'Niska',
+  'Niski': {
+    label: 'Niski',
     className: 'bg-gray-500/20 text-gray-300 border-gray-500/30'
   },
-  'Srednja': {
-    label: 'Srednja',
+  'Srednji': {
+    label: 'Srednji',
     className: 'bg-blue-500/20 text-blue-300 border-blue-500/30'
   },
-  'Visoka': {
-    label: 'Visoka',
+  'Visoki': {
+    label: 'Visoki',
     className: 'bg-orange-500/20 text-orange-300 border-orange-500/30'
   },
-  'Hitna': {
-    label: 'Hitna',
+  'Hitni': {
+    label: 'Hitni',
     className: 'bg-red-500/20 text-red-300 border-red-500/30'
   }
 };

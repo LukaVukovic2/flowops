@@ -32,13 +32,18 @@ function transformUser(user) {
  */
 export async function getAssignableUsers(req, res) {
   try {
-    const { limit } = req.query;
+    const { limit, role } = req.query;
 
     const filters = {
       isActive: true, // Only active users
       page: 1,
       limit: parseInt(limit) || 100,
     };
+
+    // Add role filter if provided
+    if (role) {
+      filters.role = role;
+    }
 
     const result = await userModel.getUsers(filters);
     
@@ -447,6 +452,139 @@ export async function resetUserPassword(req, res) {
       error: {
         code: 'SERVER_ERROR',
         message: 'Greška pri resetiranju lozinke',
+      },
+    });
+  }
+}
+
+/**
+ * PUT /api/v1/users/:id
+ * Update user profile information
+ * Users can only update their own profile
+ */
+export async function updateUserProfile(req, res) {
+  try {
+    const { id } = req.params;
+    const { first_name, last_name, email } = req.body;
+    const currentUser = req.user;
+
+    // Users can only update their own profile
+    // Administrators can update any profile
+    if (currentUser.role !== 'Administrator' && currentUser.id !== id) {
+      return res.status(403).json({
+        error: {
+          code: 'FORBIDDEN',
+          message: 'Nemate dozvolu za uređivanje ovog profila',
+        },
+      });
+    }
+
+    // Get target user
+    const targetUser = await userModel.getUserById(id);
+
+    if (!targetUser) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Korisnik nije pronađen',
+        },
+      });
+    }
+
+    // Prepare update data
+    const updateData = {};
+    if (first_name !== undefined) updateData.first_name = first_name.trim();
+    if (last_name !== undefined) updateData.last_name = last_name.trim();
+    
+    // Only allow email change for Administrators or when Administrator is updating someone's profile
+    if (email !== undefined) {
+      // Check if non-admin user is trying to change their own email
+      if (currentUser.role !== 'Administrator' && currentUser.id === id) {
+        return res.status(403).json({
+          error: {
+            code: 'FORBIDDEN',
+            message: 'Samo administrator može promijeniti email adresu',
+          },
+        });
+      }
+      updateData.email = email.trim().toLowerCase();
+    }
+
+    // Validate email format if provided
+    if (updateData.email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(updateData.email)) {
+        return res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Nevažeća email adresa',
+            details: [
+              {
+                field: 'email',
+                message: 'Unesite ispravnu email adresu',
+              },
+            ],
+          },
+        });
+      }
+
+      // Check if email is already in use by another user
+      const existingUser = await userModel.getUserByEmail(updateData.email);
+      if (existingUser && existingUser.id !== id) {
+        return res.status(400).json({
+          error: {
+            code: 'EMAIL_IN_USE',
+            message: 'Email adresa je već u upotrebi',
+            details: [
+              {
+                field: 'email',
+                message: 'Ova email adresa već postoji u sustavu',
+              },
+            ],
+          },
+        });
+      }
+    }
+
+    // Update user profile
+    const updatedUser = await userModel.updateUserProfile(id, updateData);
+
+    // Log action
+    await auditService.logAction({
+      userId: currentUser.id,
+      action: 'update',
+      resource: 'user_profile',
+      resourceId: id,
+      details: {
+        updatedFields: Object.keys(updateData),
+        targetUserEmail: targetUser.email,
+      },
+      ipAddress: req.ip,
+      userAgent: req.get('user-agent'),
+    });
+
+    res.json({
+      success: true,
+      data: transformUser(updatedUser),
+      message: 'Profil uspješno ažuriran',
+    });
+  } catch (error) {
+    logger.error('Error updating user profile:', error);
+    
+    // Handle specific errors
+    if (error.message === 'Email adresa je već u upotrebi') {
+      return res.status(400).json({
+        error: {
+          code: 'EMAIL_IN_USE',
+          message: error.message,
+        },
+      });
+    }
+
+    res.status(500).json({
+      error: {
+        code: 'SERVER_ERROR',
+        message: 'Greška pri ažuriranju profila',
       },
     });
   }

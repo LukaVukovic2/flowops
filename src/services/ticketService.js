@@ -8,17 +8,25 @@ import apiClient from './api.js';
 
 /**
  * Get all tickets with optional filtering
- * @param {Object} filters - Filter parameters (status, assigneeId, creatorId, dateFrom, dateTo)
- * @returns {Promise<Array>} List of tickets
+ * @param {Object} filters - Filter parameters (status, statuses, excludeStatuses, assigneeId, creatorId, fromDate, toDate, page, limit)
+ * @returns {Promise<Object>} List of tickets with pagination
  */
 export const getTickets = async (filters = {}) => {
   const params = new URLSearchParams();
   
   if (filters.status) params.append('status', filters.status);
+  if (filters.statuses && Array.isArray(filters.statuses)) {
+    filters.statuses.forEach(status => params.append('statuses', status));
+  }
+  if (filters.excludeStatuses && Array.isArray(filters.excludeStatuses)) {
+    filters.excludeStatuses.forEach(status => params.append('excludeStatuses', status));
+  }
   if (filters.assigneeId) params.append('assigneeId', filters.assigneeId);
   if (filters.creatorId) params.append('creatorId', filters.creatorId);
-  if (filters.dateFrom) params.append('dateFrom', filters.dateFrom);
-  if (filters.dateTo) params.append('dateTo', filters.dateTo);
+  if (filters.fromDate) params.append('fromDate', filters.fromDate);
+  if (filters.toDate) params.append('toDate', filters.toDate);
+  if (filters.page) params.append('page', filters.page);
+  if (filters.limit) params.append('limit', filters.limit);
   
   const response = await apiClient.get(`/tickets?${params.toString()}`);
   return response.data;

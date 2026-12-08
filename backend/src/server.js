@@ -7,7 +7,8 @@ import app from './app.js';
 import { testConnection } from './config/database.js';
 import logger from './utils/logger.js';
 import workflowEngine from './workflow-engine/engine.js';
-import { externalServicePoller } from './services/externalServicePoller.js';
+// import { externalServicePoller } from './services/externalServicePoller.js'; // Disabled - not needed for AI chatbot
+import { initializeStorage } from './services/upload.service.js';
 
 const PORT = process.env.PORT || 3000;
 
@@ -28,13 +29,18 @@ async function startServer() {
       }
     }
     
+    // Initialize Supabase Storage bucket for uploads
+    logger.info('Initializing storage bucket...');
+    await initializeStorage();
+    
     // Initialize workflow engine
     logger.info('Initializing workflow engine...');
     await workflowEngine.initialize();
     
-    // Start external service poller
-    logger.info('Starting external service poller...');
-    externalServicePoller.start();
+    // External service poller disabled - AI chatbot doesn't require polling
+    // If you need external service monitoring, uncomment the lines below:
+    // logger.info('Starting external service poller...');
+    // externalServicePoller.start();
     
     // Start Express server
     app.listen(PORT, () => {
@@ -64,7 +70,7 @@ process.on('unhandledRejection', (reason, promise) => {
 // Handle SIGTERM
 process.on('SIGTERM', () => {
   logger.info('SIGTERM received. Shutting down gracefully...');
-  externalServicePoller.stop();
+  // externalServicePoller.stop(); // Disabled
   workflowEngine.shutdown();
   process.exit(0);
 });
@@ -72,7 +78,7 @@ process.on('SIGTERM', () => {
 // Handle SIGINT (Ctrl+C)
 process.on('SIGINT', () => {
   logger.info('SIGINT received. Shutting down gracefully...');
-  externalServicePoller.stop();
+  // externalServicePoller.stop(); // Disabled
   workflowEngine.shutdown();
   process.exit(0);
 });

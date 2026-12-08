@@ -19,7 +19,7 @@ import supabase, { batchQueries, timedQuery } from '../config/database.js';
  * @returns {Promise<Object>} Created ticket
  */
 export async function createTicket(ticketData) {
-  const { title, description, priority, creatorId, assigneeId, assetId } = ticketData;
+  const { title, description, priority, creatorId, assigneeId, assetId, attachmentUrl } = ticketData;
 
   // Ensure all timestamps are in UTC (Supabase handles this by default with TIMESTAMP WITH TIME ZONE)
   const { data, error } = await supabase
@@ -33,11 +33,12 @@ export async function createTicket(ticketData) {
         creator_id: creatorId,
         assignee_id: assigneeId || null,
         asset_id: assetId || null,
+        attachment_url: attachmentUrl || null,
       },
     ])
     .select(`
       id, title, description, status, priority, 
-      creator_id, assignee_id, asset_id,
+      creator_id, assignee_id, asset_id, attachment_url,
       created_at, updated_at, resolved_at, closed_at,
       creator:users!tickets_creator_id_fkey(id, email, first_name, last_name, role),
       assignee:users!tickets_assignee_id_fkey(id, email, first_name, last_name, role)
@@ -65,7 +66,7 @@ export async function getTicketById(ticketId) {
       .select(
         `
       id, title, description, status, priority, 
-      creator_id, assignee_id, asset_id,
+      creator_id, assignee_id, asset_id, attachment_url,
       created_at, updated_at, resolved_at, closed_at,
       creator:users!tickets_creator_id_fkey(id, email, first_name, last_name, role),
       assignee:users!tickets_assignee_id_fkey(id, email, first_name, last_name, role)
@@ -91,6 +92,8 @@ export async function getTicketById(ticketId) {
  * Performance optimized: Uses parallel queries and selective column fetching
  * @param {Object} filters - Filter parameters
  * @param {string} filters.status - Filter by status (optional)
+ * @param {Array<string>} filters.statuses - Filter by multiple statuses (optional)
+ * @param {Array<string>} filters.excludeStatuses - Exclude certain statuses (optional)
  * @param {string} filters.creatorId - Filter by creator (optional)
  * @param {string} filters.assigneeId - Filter by assignee (optional)
  * @param {string} filters.fromDate - Filter by creation date from (optional)
@@ -102,6 +105,8 @@ export async function getTicketById(ticketId) {
 export async function getTickets(filters = {}) {
   const {
     status,
+    statuses,
+    excludeStatuses,
     creatorId,
     assigneeId,
     fromDate,
@@ -117,7 +122,7 @@ export async function getTickets(filters = {}) {
       .select(
         `
       id, title, description, status, priority, 
-      creator_id, assignee_id, asset_id,
+      creator_id, assignee_id, asset_id, attachment_url,
       created_at, updated_at, resolved_at, closed_at,
       creator:users!tickets_creator_id_fkey(id, email, first_name, last_name, role),
       assignee:users!tickets_assignee_id_fkey(id, email, first_name, last_name, role)
@@ -129,11 +134,27 @@ export async function getTickets(filters = {}) {
     if (status) {
       query = query.eq('status', status);
     }
+    
+    // Filter by multiple statuses (OR condition)
+    if (statuses && statuses.length > 0) {
+      query = query.in('status', statuses);
+    }
+    
+    // Exclude certain statuses (NOT IN condition)
+    if (excludeStatuses && excludeStatuses.length > 0) {
+      query = query.not('status', 'in', `(${excludeStatuses.map(s => `"${s}"`).join(',')})`);
+    }
+    
     if (creatorId) {
       query = query.eq('creator_id', creatorId);
     }
     if (assigneeId) {
-      query = query.eq('assignee_id', assigneeId);
+      // Support filtering for unassigned tickets
+      if (assigneeId === 'unassigned' || assigneeId === 'null') {
+        query = query.is('assignee_id', null);
+      } else {
+        query = query.eq('assignee_id', assigneeId);
+      }
     }
     if (fromDate) {
       query = query.gte('created_at', fromDate);
@@ -267,7 +288,7 @@ export async function getTicketsByAssetId(assetId, options = {}) {
     .select(
       `
       id, title, description, status, priority, 
-      creator_id, assignee_id, asset_id,
+      creator_id, assignee_id, asset_id, attachment_url,
       created_at, updated_at, resolved_at, closed_at,
       creator:users!tickets_creator_id_fkey(id, email, first_name, last_name, role),
       assignee:users!tickets_assignee_id_fkey(id, email, first_name, last_name, role)

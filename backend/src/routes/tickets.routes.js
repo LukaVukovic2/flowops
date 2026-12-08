@@ -27,8 +27,29 @@ router.get(
   authMiddleware,
   requireRole('Registrirani_Korisnik', 'Tehničar', 'Administrator'),
   [
-    query('status').optional().isIn(['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena']),
-    query('assigneeId').optional().isUUID(),
+    query('status').optional().isIn(['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno']),
+    query('statuses').optional().custom((value, { req }) => {
+      // Handle array of statuses
+      const statuses = Array.isArray(req.query.statuses) ? req.query.statuses : [req.query.statuses];
+      const validStatuses = ['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'];
+      return statuses.every(s => validStatuses.includes(s));
+    }),
+    query('excludeStatuses').optional().custom((value, { req }) => {
+      // Handle array of statuses to exclude
+      const statuses = Array.isArray(req.query.excludeStatuses) ? req.query.excludeStatuses : [req.query.excludeStatuses];
+      const validStatuses = ['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'];
+      return statuses.every(s => validStatuses.includes(s));
+    }),
+    query('assigneeId').optional().custom((value) => {
+      // Allow 'unassigned' or 'null' string for filtering unassigned tickets
+      if (value === 'unassigned' || value === 'null') return true;
+      // Otherwise, must be valid UUID (any version)
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(value)) {
+        throw new Error('Nevažeći ID tehničara');
+      }
+      return true;
+    }),
     query('creatorId').optional().isUUID(),
     query('fromDate').optional().isISO8601(),
     query('toDate').optional().isISO8601(),
@@ -53,9 +74,31 @@ router.post(
     body('description').trim().notEmpty().withMessage('Opis je obavezan'),
     body('priority')
       .optional()
-      .isIn(['Niska', 'Srednja', 'Visoka', 'Hitna'])
+      .isIn(['Niski', 'Srednji', 'Visoki', 'Hitni'])
       .withMessage('Nevažeći prioritet'),
-    body('assetId').optional().isUUID().withMessage('Nevažeći ID imovine'),
+    body('assetId')
+      .optional()
+      .custom((value) => {
+        if (value === null || value === '') return true;
+        // Basic UUID v4 format check
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(value)) {
+          throw new Error('Nevažeći ID imovine');
+        }
+        return true;
+      }),
+    body('attachmentUrl')
+      .optional()
+      .custom((value) => {
+        if (value === null || value === '') return true;
+        // Basic URL validation
+        try {
+          new URL(value);
+          return true;
+        } catch {
+          throw new Error('Nevažeći URL priloga');
+        }
+      }),
   ],
   validate,
   auditTicketCreation(),
@@ -91,10 +134,28 @@ router.put(
     body('description').optional().trim().notEmpty(),
     body('priority')
       .optional()
-      .isIn(['Niska', 'Srednja', 'Visoka', 'Hitna'])
+      .isIn(['Niski', 'Srednji', 'Visoki', 'Hitni'])
       .withMessage('Nevažeći prioritet'),
-    body('assigneeId').optional().isUUID().withMessage('Nevažeći ID tehničara'),
-    body('assetId').optional().isUUID().withMessage('Nevažeći ID imovine'),
+    body('assigneeId')
+      .optional()
+      .custom((value) => {
+        if (value === null || value === '') return true;
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(value)) {
+          throw new Error('Nevažeći ID tehničara');
+        }
+        return true;
+      }),
+    body('assetId')
+      .optional()
+      .custom((value) => {
+        if (value === null || value === '') return true;
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(value)) {
+          throw new Error('Nevažeći ID imovine');
+        }
+        return true;
+      }),
   ],
   validate,
   auditTicketUpdate(),
@@ -115,7 +176,7 @@ router.patch(
     body('status')
       .notEmpty()
       .withMessage('Status je obavezan')
-      .isIn(['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'])
+      .isIn(['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'])
       .withMessage('Nevažeći status'),
   ],
   validate,

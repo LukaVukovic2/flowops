@@ -16,6 +16,7 @@ import { generateToken } from '../utils/jwt.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { authRateLimiter } from '../middleware/rateLimiter.js';
 import { auditAuthAttempt, auditUserRegistration } from '../middleware/auditLogger.js';
+import { capitalizeFirstLetter } from '../utils/helpers.js';
 import supabase from '../config/database.js';
 
 const router = express.Router();
@@ -89,6 +90,10 @@ router.post(
       // Hash password
       const passwordHash = await hashPassword(password);
 
+      // Capitalize first letter of first and last name
+      const capitalizedFirstName = firstName ? capitalizeFirstLetter(firstName.trim()) : null;
+      const capitalizedLastName = lastName ? capitalizeFirstLetter(lastName.trim()) : null;
+
       // Create user with default role
       const { data: newUser, error: createError } = await supabase
         .from('users')
@@ -96,8 +101,8 @@ router.post(
           email,
           password_hash: passwordHash,
           role: 'Registrirani_Korisnik',
-          first_name: firstName || null,
-          last_name: lastName || null,
+          first_name: capitalizedFirstName,
+          last_name: capitalizedLastName,
           is_active: true
         })
         .select('id, email, role, first_name, last_name, created_at')

@@ -19,6 +19,11 @@ function createRateLimiter(options = {}) {
   const message = options.message || 'Previše pokušaja. Pokušajte ponovo kasnije.';
 
   return (req, res, next) => {
+    // Disable rate limiting in development mode
+    if (process.env.NODE_ENV === 'development') {
+      return next();
+    }
+
     const key = req.ip || req.connection.remoteAddress;
     const now = Date.now();
     

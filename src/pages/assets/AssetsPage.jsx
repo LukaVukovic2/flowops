@@ -177,23 +177,35 @@ const AssetsPage = () => {
           </div>
         ) : assets.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {assets.map((asset) => (
-              <AssetCard
-                key={asset.id}
-                asset={asset}
-                onClick={handleAssetClick}
-              />
-            ))}
+            {assets
+              .filter((asset) => {
+                // Client-side search filtering
+                if (!filters.search) return true;
+                const searchLower = filters.search.toLowerCase();
+                return (
+                  asset.name?.toLowerCase().includes(searchLower) ||
+                  asset.model?.toLowerCase().includes(searchLower) ||
+                  asset.serialNumber?.toLowerCase().includes(searchLower) ||
+                  asset.manufacturer?.toLowerCase().includes(searchLower)
+                );
+              })
+              .map((asset) => (
+                <AssetCard
+                  key={asset.id}
+                  asset={asset}
+                  onClick={handleAssetClick}
+                />
+              ))}
           </div>
         ) : (
           <div className="bg-gray-800 border border-gray-700 rounded-lg p-12 text-center">
             <Package className="h-16 w-16 text-gray-500 mx-auto mb-4" />
             <p className="text-gray-400 text-lg mb-2">
-              {filters.type || filters.status || filters.location
+              {filters.type || filters.status || filters.location || filters.search
                 ? 'Nema imovine koja odgovara odabranim filterima'
                 : 'Nema imovine za prikaz'}
             </p>
-            {canCreateAsset && !filters.type && !filters.status && !filters.location && (
+            {canCreateAsset && !filters.type && !filters.status && !filters.location && !filters.search && (
               <Button
                 variant="primary"
                 onClick={() => setIsCreateModalOpen(true)}

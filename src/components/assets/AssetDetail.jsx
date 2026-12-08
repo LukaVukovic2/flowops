@@ -113,10 +113,10 @@ const AssetDetail = ({ assetId, onClose, onUpdate, onDelete, onEdit }) => {
   }[asset.status] || 'default';
 
   const typeVariant = {
-    'Hardware': 'info',
-    'Software': 'success',
-    'Network': 'warning',
-    'Peripheral': 'default'
+    'Hardver': 'info',
+    'Softver': 'success',
+    'Mreža': 'warning',
+    'Periferija': 'default'
   }[asset.type] || 'default';
 
   return (

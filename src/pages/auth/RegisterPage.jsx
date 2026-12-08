@@ -13,6 +13,8 @@ import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../context/TranslationContext';
 import { registerSchema } from '../../schemas/authSchemas';
 import { Button, Input } from '../../components/common';
+import { PublicNavbar } from '../../components/layout';
+import { formatName } from '../../utils/stringUtils';
 
 /**
  * RegisterPage Component
@@ -61,8 +63,14 @@ const RegisterPage = () => {
     try {
       setServerError(null);
       
-      // Prepare user data (exclude confirmPassword)
-      const { confirmPassword, ...userData } = data;
+      // Prepare user data (exclude confirmPassword and format names)
+      const { confirmPassword, firstName, lastName, ...rest } = data;
+      
+      const userData = {
+        ...rest,
+        firstName: formatName(firstName),
+        lastName: formatName(lastName)
+      };
       
       await registerUser(userData);
       // Navigation happens automatically via useEffect when isAuthenticated changes
@@ -77,7 +85,12 @@ const RegisterPage = () => {
   const displayError = serverError || authError;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-900 px-4 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Header Navigation */}
+      <PublicNavbar />
+
+      {/* Registration Form */}
+      <div className="flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full space-y-8">
         {/* Header */}
         <div className="text-center">
@@ -200,11 +213,7 @@ const RegisterPage = () => {
             </p>
           </div>
         </div>
-
-        {/* Footer */}
-        <p className="text-center text-gray-500 text-sm">
-          &copy; 2026 FlowOps. {t('auth.copyright')}
-        </p>
+      </div>
       </div>
     </div>
   );

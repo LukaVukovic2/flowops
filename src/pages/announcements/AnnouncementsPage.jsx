@@ -41,6 +41,10 @@ const AnnouncementsPage = () => {
     try {
       setLoading(true);
       setError(null);
+      
+      // Load ALL announcements - no filtering by author
+      // All users see all announcements
+      // Editing permissions are controlled in AnnouncementDetail component
       const response = await getAnnouncements(filters);
       // API returns {success, data: [], pagination}
       const announcementsArray = response.data || response.announcements || response;
@@ -140,7 +144,7 @@ const AnnouncementsPage = () => {
             <h1 className="text-3xl font-bold text-white">Objave</h1>
             <p className="text-gray-400 mt-1">
               {canCreateAnnouncement 
-                ? 'Pregledajte, kreirajte i upravljajte objavama'
+                ? 'Pregledajte i upravljajte objavama'
                 : 'Pregledajte objave i obavijesti'}
             </p>
           </div>

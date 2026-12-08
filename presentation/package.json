@@ -1,0 +1,12 @@
+{
+  "name": "flowops-presentation",
+  "version": "1.0.0",
+  "description": "FlowOps Platform Presentation",
+  "scripts": {
+    "serve": "npx serve .",
+    "open": "start index.html"
+  },
+  "keywords": ["presentation", "flowops"],
+  "author": "",
+  "license": "MIT"
+}

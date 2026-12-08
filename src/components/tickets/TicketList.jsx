@@ -1,5 +1,5 @@
 /**
- * TicketList component for displaying a list of tickets with filtering
+ * TicketList component for displaying a list of tickets with filtering and pagination
  * Optimized with React.memo and useCallback for performance
  * Requirements: 2.3, 2.4, 2.5, 17.1, 36.1
  */
@@ -8,6 +8,7 @@ import React, { useState, useEffect, memo, useCallback } from 'react';
 import { Plus } from 'lucide-react';
 import TicketCard from './TicketCard';
 import TicketFilters from './TicketFilters';
+import Pagination from '../common/Pagination';
 
 const TicketList = memo(({ 
   tickets = [], 
@@ -15,7 +16,12 @@ const TicketList = memo(({
   isLoading = false,
   onTicketClick,
   onCreateTicket,
-  onFilterChange
+  onFilterChange,
+  hideAssigneeFilter = false, // Hide assignee filter
+  hideStatusFilter = false, // New prop to hide status filter
+  pagination = null, // Pagination data from API
+  onPageChange,
+  onItemsPerPageChange
 }) => {
   const [filters, setFilters] = useState({
     status: '',
@@ -49,9 +55,8 @@ const TicketList = memo(({
       {/* Header with create button */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Tiketi</h1>
           <p className="text-gray-400 mt-2">
-            {isLoading ? 'Učitavanje...' : `${tickets.length} tiketa`}
+            {isLoading ? 'Učitavanje...' : pagination ? `${pagination.total} tiketa` : `${tickets.length} tiketa`}
           </p>
         </div>
         {onCreateTicket && (
@@ -71,6 +76,8 @@ const TicketList = memo(({
         onFilterChange={handleFilterChange}
         assignees={assignees}
         onClearFilters={handleClearFilters}
+        hideAssigneeFilter={hideAssigneeFilter}
+        hideStatusFilter={hideStatusFilter}
       />
 
       {/* Loading state */}
@@ -109,15 +116,29 @@ const TicketList = memo(({
 
       {/* Ticket list */}
       {!isLoading && tickets.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {tickets.map((ticket) => (
-            <TicketCard
-              key={ticket.id}
-              ticket={ticket}
-              onClick={() => onTicketClick && onTicketClick(ticket)}
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {tickets.map((ticket) => (
+              <TicketCard
+                key={ticket.id}
+                ticket={ticket}
+                onClick={() => onTicketClick && onTicketClick(ticket)}
+              />
+            ))}
+          </div>
+
+          {/* Pagination */}
+          {pagination && (
+            <Pagination
+              currentPage={pagination.page}
+              totalPages={pagination.totalPages}
+              totalItems={pagination.total}
+              itemsPerPage={pagination.limit}
+              onPageChange={onPageChange}
+              onItemsPerPageChange={onItemsPerPageChange}
             />
-          ))}
-        </div>
+          )}
+        </>
       )}
     </div>
   );

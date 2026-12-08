@@ -8,8 +8,8 @@
 import supabase, { timedQuery } from '../config/database.js';
 
 // Valid enum values from database schema
-const VALID_TYPES = ['Hardware', 'Software', 'Network', 'Peripheral'];
-const VALID_STATUSES = ['Active', 'Inactive', 'Maintenance', 'Retired'];
+const VALID_TYPES = ['Hardver', 'Softver', 'Mrežna oprema', 'Periferija'];
+const VALID_STATUSES = ['Aktivno', 'Neaktivno', 'Održavanje', 'Otpisano'];
 
 /**
  * Create a new asset

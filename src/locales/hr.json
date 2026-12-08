@@ -107,6 +107,23 @@
     "passwordPlaceholder": "Unesite lozinku",
     "confirmPasswordPlaceholder": "Potvrdite lozinku"
   },
+  "profile": {
+    "title": "Profil korisnika",
+    "myProfile": "Moj profil",
+    "viewAndEditProfile": "Pregledajte i uredite vaše osobne podatke",
+    "editProfile": "Uredi profil",
+    "viewProfile": "Pregled profila",
+    "accountStatus": "Status računa",
+    "memberSince": "Član od",
+    "lastUpdated": "Zadnje ažurirano",
+    "securityInfo": "Informacije o sigurnosti",
+    "securityInfoText": "Vaši osobni podaci su sigurni i zaštićeni. Za promjenu lozinke kontaktirajte administratora.",
+    "updateSuccess": "Profil uspješno ažuriran",
+    "updateError": "Greška pri ažuriranju profila",
+    "editWarningTitle": "Napomena o uređivanju profila",
+    "editWarningText": "Promjene će biti vidljive svim korisnicima koji imaju pristup vašim podacima. Molimo provjerite točnost unesenih informacija.",
+    "emailReadOnly": "Samo administrator može promijeniti email adresu"
+  },
   "navigation": {
     "dashboard": "Nadzorna ploča",
     "tickets": "Tiketi",
@@ -176,10 +193,10 @@
       "zatvorena": "Zatvorena"
     },
     "priorities": {
-      "niska": "Niska",
-      "srednja": "Srednja",
-      "visoka": "Visoka",
-      "hitna": "Hitna"
+      "niski": "Niski",
+      "srednji": "Srednji",
+      "visoki": "Visoki",
+      "hitni": "Hitni"
     }
   },
   "announcements": {

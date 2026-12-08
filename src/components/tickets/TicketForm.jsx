@@ -22,6 +22,9 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
   const [loadingTechnicians, setLoadingTechnicians] = useState(false);
   const [assets, setAssets] = useState([]);
   const [loadingAssets, setLoadingAssets] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
 
   const isEditing = !!ticket;
   const canAssign = user?.role === 'Administrator'; // Only Administrator can assign tickets
@@ -30,17 +33,45 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
     register,
     handleSubmit,
     formState: { errors },
-    reset
+    reset,
+    setValue
   } = useForm({
     resolver: zodResolver(ticketSchema),
     defaultValues: {
       title: ticket?.title || '',
       description: ticket?.description || '',
-      priority: ticket?.priority || 'Srednja',
+      priority: ticket?.priority || 'Srednji',
       assigneeId: ticket?.assigneeId || '',
       assetId: ticket?.assetId || ''
     }
   });
+
+  // Reset form when ticket changes (for edit mode)
+  useEffect(() => {
+    if (ticket) {
+      setValue('title', ticket.title || '');
+      setValue('description', ticket.description || '');
+      setValue('priority', ticket.priority || 'Srednji');
+      // Set these after a small delay to ensure dropdowns are populated
+      setTimeout(() => {
+        setValue('assigneeId', ticket.assigneeId || '');
+        setValue('assetId', ticket.assetId || '');
+      }, 100);
+    }
+  }, [ticket, setValue]);
+
+  // Also set values when technicians or assets are loaded
+  useEffect(() => {
+    if (ticket && technicians.length > 0) {
+      setValue('assigneeId', ticket.assigneeId || '');
+    }
+  }, [technicians, ticket, setValue]);
+
+  useEffect(() => {
+    if (ticket && assets.length > 0) {
+      setValue('assetId', ticket.assetId || '');
+    }
+  }, [assets, ticket, setValue]);
 
   // Load technicians for assignment dropdown
   useEffect(() => {
@@ -93,21 +124,78 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
     }
   };
 
+  const handleFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('Datoteka je prevelika. Maksimalna veličina je 5MB.');
+      return;
+    }
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
+    if (!allowedTypes.includes(file.type)) {
+      setUploadError('Nepodržani format. Dozvoljeni: JPEG, PNG, GIF, WebP, PDF');
+      return;
+    }
+
+    try {
+      setUploading(true);
+      setUploadError(null);
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await apiClient.post('/upload/ticket-attachment', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      const data = response.data?.data || response.data;
+      setUploadedFile({
+        url: data.url,
+        name: file.name,
+      });
+    } catch (error) {
+      console.error('Upload error:', error);
+      let errorMsg = 'Greška pri učitavanju datoteke';
+      
+      if (error.response?.data?.error?.message) {
+        errorMsg = error.response.data.error.message;
+      } else if (error.response?.status === 500) {
+        errorMsg = 'Greška servera. Supabase Storage možda nije pravilno konfiguriran.';
+      }
+      
+      setUploadError(errorMsg);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setUploadedFile(null);
+    setUploadError(null);
+  };
+
   const handleFormSubmit = (data) => {
-    // Send assigneeId and assetId as string (UUID) or null
+    // Send assigneeId, assetId, and attachmentUrl as string (UUID) or null
     const formData = {
       ...data,
       assigneeId: data.assigneeId || null,
-      assetId: data.assetId || null
+      assetId: data.assetId || null,
+      attachmentUrl: uploadedFile?.url || null,
     };
     onSubmit(formData);
   };
 
   const priorityOptions = [
-    { value: 'Niska', label: 'Niska' },
-    { value: 'Srednja', label: 'Srednja' },
-    { value: 'Visoka', label: 'Visoka' },
-    { value: 'Hitna', label: 'Hitna' }
+    { value: 'Niski', label: 'Niski' },
+    { value: 'Srednji', label: 'Srednji' },
+    { value: 'Visoki', label: 'Visoki' },
+    { value: 'Hitni', label: 'Hitni' }
   ];
 
   const technicianOptions = [
@@ -176,7 +264,7 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
         </p>
       </div>
 
-      {/* Assignee (only for Tehničar and Administrator) */}
+      {/* Assignee (only for Administrator) */}
       {canAssign && (
         <Select
           label="Dodijeljen"
@@ -187,6 +275,59 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
           {...register('assigneeId')}
         />
       )}
+
+      {/* File Upload */}
+      <div>
+        <label className="label">
+          Prilog (slika ili PDF)
+        </label>
+        
+        {!uploadedFile ? (
+          <div>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
+              onChange={handleFileChange}
+              disabled={uploading}
+              className="block w-full text-sm text-gray-300
+                file:mr-4 file:py-2 file:px-4
+                file:rounded-md file:border-0
+                file:text-sm file:font-semibold
+                file:bg-blue-600 file:text-white
+                hover:file:bg-blue-700
+                file:cursor-pointer
+                disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+            <p className="text-sm text-gray-400 mt-1">
+              Maksimalna veličina: 5MB. Formati: JPEG, PNG, GIF, WebP, PDF
+            </p>
+          </div>
+        ) : (
+          <div className="bg-gray-800 border border-gray-700 rounded-lg p-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <span className="text-sm text-gray-300">{uploadedFile.name}</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRemoveFile}
+              className="text-red-400 hover:text-red-300 text-sm"
+            >
+              Ukloni
+            </button>
+          </div>
+        )}
+
+        {uploading && (
+          <p className="text-sm text-blue-400 mt-2">Učitavanje...</p>
+        )}
+
+        {uploadError && (
+          <p className="text-sm text-red-400 mt-2">{uploadError}</p>
+        )}
+      </div>
 
       {/* Form Actions */}
       <div className="flex items-center justify-end gap-3 pt-4">

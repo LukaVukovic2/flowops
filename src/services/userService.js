@@ -72,10 +72,17 @@ export const resetUserPassword = async (userId) => {
  * @returns {Promise<Array>} List of users with specified role
  */
 export const getUsersByRole = async (role) => {
-  const response = await apiClient.get('/users', { 
+  // Use /assignable endpoint for better access control (available to Tehničar and Administrator)
+  const response = await apiClient.get('/users/assignable', { 
     params: { role, limit: 100 } 
   });
-  return response.data.users || response.data;
+  
+  // Handle both response formats
+  if (response.data.success && response.data.data) {
+    return response.data.data.users || [];
+  }
+  
+  return response.data.users || response.data || [];
 };
 
 /**

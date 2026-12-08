@@ -11,7 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Textarea from '../common/Textarea';
 import Button from '../common/Button';
 import { commentSchema } from '../../schemas/ticketSchemas';
-import { formatDateTime } from '../../utils/dateFormatter';
+import { formatDateTime, formatRelativeTime } from '../../utils/dateFormatter';
 import { getTicketComments, addTicketComment } from '../../services/ticketService';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -147,7 +147,7 @@ const TicketComments = ({ ticketId }) => {
                 </div>
                 <div className="flex items-center gap-1 text-xs text-gray-500">
                   <Clock size={12} />
-                  <span>{formatDateTime(comment.created_at || comment.createdAt)}</span>
+                  <span>{formatRelativeTime(comment.created_at || comment.createdAt)}</span>
                 </div>
               </div>
 

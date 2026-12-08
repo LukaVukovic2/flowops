@@ -129,10 +129,13 @@ app.get('/api/v1', (req, res) => {
 });
 
 // API Routes
-import { authRoutes, ticketRoutes, announcementRoutes, usersRoutes, dashboardRoutes, assetsRoutes, workflowRoutes, externalRoutes, auditRoutes } from './routes/index.js';
+import { authRoutes, ticketRoutes, announcementRoutes, usersRoutes, dashboardRoutes, assetsRoutes, workflowRoutes, externalRoutes, auditRoutes, uploadRoutes } from './routes/index.js';
 
 // Authentication routes
 app.use('/api/v1/auth', authRoutes);
+
+// Upload routes
+app.use('/api/v1/upload', uploadRoutes);
 
 // Ticket routes
 app.use('/api/v1/tickets', ticketRoutes);
@@ -152,8 +155,8 @@ app.use('/api/v1/assets', assetsRoutes);
 // Workflow routes (Administrator only)
 app.use('/api/v1/workflows', workflowRoutes);
 
-// External service routes
-app.use('/api/v1/external', externalRoutes);
+// External service routes (AI chatbot)
+app.use('/api/v1/ai', externalRoutes);
 
 // Audit log routes (Administrator only)
 app.use('/api/v1/audit-logs', auditRoutes);

@@ -35,7 +35,7 @@ const Navbar = ({ onMobileMenuToggle, isMobileMenuOpen }) => {
   const handleLogout = async () => {
     try {
       await logout();
-      navigate('/login');
+      navigate('/'); // Redirect to home page (public)
     } catch (error) {
       console.error('Logout error:', error);
     }

@@ -101,7 +101,7 @@ const AssetForm = ({ asset = null, onSubmit, onCancel, isLoading = false }) => {
     { value: '', label: '-- Nije dodijeljeno --' },
     ...users.map(u => ({
       value: u.id || u.user_id, // Handle both field names
-      label: `${u.first_name} ${u.last_name} (${u.email})`
+      label: `${u.firstName || u.first_name || 'Unknown'} ${u.lastName || u.last_name || 'User'} (${u.email})`
     }))
   ];
 

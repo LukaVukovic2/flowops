@@ -92,7 +92,7 @@ describe('AssetDetail', () => {
       id: 'ticket-2',
       title: 'Potrebno ažuriranje',
       status: 'Nova',
-      priority: 'Srednja'
+      priority: 'Srednji'
     }
   ];
 

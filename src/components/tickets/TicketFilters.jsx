@@ -12,7 +12,9 @@ const TicketFilters = memo(({
   filters = {}, 
   onFilterChange, 
   assignees = [],
-  onClearFilters 
+  onClearFilters,
+  hideAssigneeFilter = false, // Hide assignee dropdown
+  hideStatusFilter = false // New prop to hide status dropdown
 }) => {
   const handleStatusChange = (e) => {
     onFilterChange({ ...filters, status: e.target.value });
@@ -50,45 +52,49 @@ const TicketFilters = memo(({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Status filter */}
-        <div>
-          <label htmlFor="status-filter" className="block text-sm font-medium text-gray-300 mb-2">
-            Status
-          </label>
-          <select
-            id="status-filter"
-            value={filters.status || ''}
-            onChange={handleStatusChange}
-            className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="">Svi statusi</option>
-            <option value="Nova">Nova</option>
-            <option value="U radu">U radu</option>
-            <option value="Na čekanju">Na čekanju</option>
-            <option value="Riješena">Riješena</option>
-            <option value="Zatvorena">Zatvorena</option>
-          </select>
-        </div>
+        {/* Status filter - conditionally rendered */}
+        {!hideStatusFilter && (
+          <div>
+            <label htmlFor="status-filter" className="block text-sm font-medium text-gray-300 mb-2">
+              Status
+            </label>
+            <select
+              id="status-filter"
+              value={filters.status || ''}
+              onChange={handleStatusChange}
+              className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Svi statusi</option>
+              <option value="Novo">Novo</option>
+              <option value="U radu">U radu</option>
+              <option value="Na čekanju">Na čekanju</option>
+              <option value="Riješeno">Riješeno</option>
+              <option value="Zatvoreno">Zatvoreno</option>
+            </select>
+          </div>
+        )}
 
-        {/* Assignee filter */}
-        <div>
-          <label htmlFor="assignee-filter" className="block text-sm font-medium text-gray-300 mb-2">
-            Dodijeljen
-          </label>
-          <select
-            id="assignee-filter"
-            value={filters.assigneeId || ''}
-            onChange={handleAssigneeChange}
-            className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="">Svi korisnici</option>
-            {assignees.map((assignee) => (
-              <option key={assignee.id} value={assignee.id}>
-                {assignee.firstName} {assignee.lastName}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* Assignee filter - conditionally rendered */}
+        {!hideAssigneeFilter && (
+          <div>
+            <label htmlFor="assignee-filter" className="block text-sm font-medium text-gray-300 mb-2">
+              Dodijeljen
+            </label>
+            <select
+              id="assignee-filter"
+              value={filters.assigneeId || ''}
+              onChange={handleAssigneeChange}
+              className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Svi tehničari</option>
+              {assignees.map((assignee) => (
+                <option key={assignee.id} value={assignee.id}>
+                  {assignee.firstName} {assignee.lastName}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* From date filter */}
         <div>

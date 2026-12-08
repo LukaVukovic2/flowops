@@ -34,6 +34,7 @@ function transformTicket(ticket) {
     creatorId: ticket.creator_id,
     assigneeId: ticket.assignee_id,
     assetId: ticket.asset_id,
+    attachmentUrl: ticket.attachment_url,
     createdAt: ticket.created_at,
     updatedAt: ticket.updated_at,
     resolvedAt: ticket.resolved_at,
@@ -61,12 +62,14 @@ function transformTicket(ticket) {
  * Requirements: 2.3, 2.4, 2.5, 17.1, 20.8
  */
 export const getTickets = asyncHandler(async (req, res) => {
-  const { status, assigneeId, creatorId, fromDate, toDate, page, limit } = req.query;
+  const { status, statuses, excludeStatuses, assigneeId, creatorId, fromDate, toDate, page, limit } = req.query;
   const user = req.user;
 
   // Build filters based on user role
   const filters = {
     status,
+    statuses: statuses ? (Array.isArray(statuses) ? statuses : [statuses]) : undefined,
+    excludeStatuses: excludeStatuses ? (Array.isArray(excludeStatuses) ? excludeStatuses : [excludeStatuses]) : undefined,
     assigneeId,
     creatorId,
     fromDate,
@@ -112,7 +115,7 @@ export const createTicket = asyncHandler(async (req, res) => {
   logger.info('Request body:', req.body);
   logger.info('User:', req.user);
 
-  const { title, description, priority, assetId } = req.body;
+  const { title, description, priority, assetId, attachmentUrl } = req.body;
   const user = req.user;
 
   // Validate required fields
@@ -131,6 +134,7 @@ export const createTicket = asyncHandler(async (req, res) => {
     priority,
     creatorId: user.userId,
     assetId,
+    attachmentUrl,
   };
 
   try {
@@ -288,7 +292,9 @@ export const updateTicket = asyncHandler(async (req, res) => {
 
   logger.info(`Ticket updated: ${id} by user ${user.userId}`);
 
-  res.json(transformTicket(updatedTicket));
+  // Fetch the updated ticket with all joins to return complete data
+  const fullTicket = await ticketModel.getTicketById(id);
+  res.json(transformTicket(fullTicket));
 });
 
 /**
@@ -323,7 +329,7 @@ export const updateTicketStatus = asyncHandler(async (req, res) => {
   }
 
   // Validate status value
-  const validStatuses = ['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'];
+  const validStatuses = ['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'];
   if (!validStatuses.includes(status)) {
     throw new ValidationError('Nevažeći status', {
       field: 'status',

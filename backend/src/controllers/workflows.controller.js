@@ -326,10 +326,6 @@ export async function testWorkflow(req, res) {
 
         // Simulate action execution based on type
         switch (action.type) {
-          case 'send_notification':
-            logs.push(`  Would send notification to: ${action.config.recipientRole || 'N/A'}`);
-            logs.push(`  Message: ${action.config.messageTemplate || 'N/A'}`);
-            break;
           case 'update_ticket_status':
             logs.push(`  Would update ticket status to: ${action.config.newStatus || 'N/A'}`);
             break;

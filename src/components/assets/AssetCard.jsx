@@ -33,10 +33,10 @@ const AssetCard = memo(({ asset, onClick, showActions = true }) => {
 
   // Map type to badge color
   const typeVariant = {
-    'Hardware': 'info',
-    'Software': 'success',
-    'Network': 'warning',
-    'Peripheral': 'default'
+    'Hardver': 'info',
+    'Softver': 'success',
+    'Mreža': 'warning',
+    'Periferija': 'default'
   }[type] || 'default';
 
   // Check if warranty is expiring soon or expired
@@ -65,7 +65,7 @@ const AssetCard = memo(({ asset, onClick, showActions = true }) => {
           
           {warrantyStatus && (
             <Badge variant={warrantyStatus.variant} size="small">
-              {warrantyStatus.text}
+              {`Jamstvo ${warrantyStatus.text === 'Aktivna' ? '+' : '-'}`}
             </Badge>
           )}
         </div>

@@ -1,4 +1,4 @@
-# FlowOps Platform - Technical Design Document
+# - Technical Design Document
 
 ## Overview
 
@@ -501,7 +501,7 @@ CREATE TABLE assets (
   serial_number VARCHAR(100),
   model VARCHAR(100),
   manufacturer VARCHAR(100),
-  location VARCHAR(255),
+location VARCHAR(255),
   purchase_date DATE,
   warranty_expiry DATE,
   notes TEXT,

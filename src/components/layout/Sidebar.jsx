@@ -14,6 +14,7 @@ import {
   Workflow,
   Users,
   FileText,
+  User,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -36,7 +37,7 @@ const Sidebar = ({ className = '' }) => {
     },
     {
       name: 'Objave',
-      path: '/announcements',
+      path: '/internal/announcements',
       icon: Megaphone,
       roles: ['Administrator', 'Tehničar', 'Registrirani_Korisnik', 'Posjetitelj'],
     },
@@ -103,11 +104,21 @@ const Sidebar = ({ className = '' }) => {
         })}
       </nav>
 
-      {/* Footer section with app version or credits */}
-      <div className="px-4 py-3 border-t border-neutral-700">
-        <p className="text-xs text-gray-500 text-center">
-          FlowOps Platform v1.0
-        </p>
+      {/* Profile link at the bottom */}
+      <div className="px-2 py-4 border-t border-neutral-700">
+        <NavLink
+          to="/profile"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-primary-600 text-white'
+                : 'text-gray-300 hover:bg-neutral-800 hover:text-white'
+            }`
+          }
+        >
+          <User className="h-5 w-5 flex-shrink-0" />
+          <span>Moj profil</span>
+        </NavLink>
       </div>
     </aside>
   );

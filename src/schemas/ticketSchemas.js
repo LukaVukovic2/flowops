@@ -20,7 +20,7 @@ export const ticketSchema = z.object({
     .min(1, 'Opis je obavezan')
     .max(5000, 'Opis može imati najviše 5000 znakova'),
   priority: z
-    .enum(['Niska', 'Srednja', 'Visoka', 'Hitna'], {
+    .enum(['Niski', 'Srednji', 'Visoki', 'Hitni'], {
       errorMap: () => ({ message: 'Odaberite valjani prioritet' })
     }),
   assigneeId: z
@@ -32,6 +32,12 @@ export const ticketSchema = z.object({
   assetId: z
     .string()
     .uuid('Nevažeći ID imovine')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  attachmentUrl: z
+    .string()
+    .url('Nevažeći URL priloga')
     .optional()
     .nullable()
     .or(z.literal('')),

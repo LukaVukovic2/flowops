@@ -22,6 +22,21 @@ export const getAnnouncements = async (filters = {}) => {
 };
 
 /**
+ * Get published announcements for public view (no authentication required)
+ * @param {Object} filters - Filter parameters (categoryId)
+ * @returns {Promise<Array>} List of published announcements
+ */
+export const getPublicAnnouncements = async (filters = {}) => {
+  const params = new URLSearchParams();
+  
+  if (filters.categoryId) params.append('categoryId', filters.categoryId);
+  params.append('isPublished', 'true');
+  
+  const response = await apiClient.get(`/announcements/public?${params.toString()}`);
+  return response.data;
+};
+
+/**
  * Get single announcement by ID
  * @param {string} id - Announcement ID
  * @returns {Promise<Object>} Announcement details
@@ -131,6 +146,7 @@ export const deleteCategory = async (id) => {
 
 export default {
   getAnnouncements,
+  getPublicAnnouncements,
   getAnnouncementById,
   createAnnouncement,
   updateAnnouncement,

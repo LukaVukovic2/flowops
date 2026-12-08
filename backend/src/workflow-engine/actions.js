@@ -528,7 +528,6 @@ class ActionRegistry {
    * @private
    */
   _registerDefaultExecutors() {
-    this.register(new SendNotificationExecutor());
     this.register(new UpdateTicketStatusExecutor());
     this.register(new AssignTechnicianExecutor());
     this.register(new CreateAnnouncementExecutor());
@@ -597,7 +596,6 @@ class ActionRegistry {
 // Export action executor classes and registry
 export {
   BaseActionExecutor,
-  SendNotificationExecutor,
   UpdateTicketStatusExecutor,
   AssignTechnicianExecutor,
   CreateAnnouncementExecutor,

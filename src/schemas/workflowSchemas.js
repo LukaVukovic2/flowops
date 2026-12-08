@@ -10,18 +10,18 @@ import { z } from 'zod';
  * Trigger config schema for ticket_created
  */
 const ticketCreatedConfigSchema = z.object({
-  priority: z.enum(['Niska', 'Srednja', 'Visoka', 'Hitna']).optional().nullable(),
-  status: z.enum(['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena']).optional().nullable()
+  priority: z.enum(['Niski', 'Srednji', 'Visoki', 'Hitni']).optional().nullable(),
+  status: z.enum(['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno']).optional().nullable()
 });
 
 /**
  * Trigger config schema for ticket_status_changed
  */
 const ticketStatusChangedConfigSchema = z.object({
-  fromStatus: z.enum(['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'], {
+  fromStatus: z.enum(['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'], {
     errorMap: () => ({ message: 'Odaberite početni status' })
   }),
-  toStatus: z.enum(['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'], {
+  toStatus: z.enum(['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'], {
     errorMap: () => ({ message: 'Odaberite završni status' })
   })
 });
@@ -68,7 +68,7 @@ const sendNotificationConfigSchema = z.object({
  */
 const updateTicketStatusConfigSchema = z.object({
   newStatus: z
-    .enum(['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'], {
+    .enum(['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'], {
       errorMap: () => ({ message: 'Odaberite novi status' })
     })
 });
@@ -114,7 +114,7 @@ const createAnnouncementConfigSchema = z.object({
  * Workflow action schema
  */
 const workflowActionSchema = z.object({
-  type: z.enum(['send_notification', 'update_ticket_status', 'assign_technician', 'create_announcement'], {
+  type: z.enum(['update_ticket_status', 'assign_technician', 'create_announcement'], {
     errorMap: () => ({ message: 'Odaberite tip akcije' })
   }),
   config: z.record(z.any()) // Will be validated based on action type
@@ -170,8 +170,6 @@ export const validateTriggerConfig = (triggerType, triggerConfig) => {
  */
 export const validateActionConfig = (actionType, actionConfig) => {
   switch (actionType) {
-    case 'send_notification':
-      return sendNotificationConfigSchema.parse(actionConfig);
     case 'update_ticket_status':
       return updateTicketStatusConfigSchema.parse(actionConfig);
     case 'assign_technician':
@@ -206,8 +204,6 @@ export const getTriggerConfigSchema = (triggerType) => {
  */
 export const getActionConfigSchema = (actionType) => {
   switch (actionType) {
-    case 'send_notification':
-      return sendNotificationConfigSchema;
     case 'update_ticket_status':
       return updateTicketStatusConfigSchema;
     case 'assign_technician':

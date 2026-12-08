@@ -12,6 +12,7 @@ import Modal from '../common/Modal';
 import { formatDateTime } from '../../utils/dateFormatter';
 import * as workflowService from '../../services/workflowService';
 import { useNotification } from '../../context/NotificationContext';
+import { getUserById } from '../../services/userService';
 
 const WorkflowDetailModal = ({ workflow, isOpen, onClose, onEdit, onDelete }) => {
   const { t } = useTranslation();
@@ -20,17 +21,45 @@ const WorkflowDetailModal = ({ workflow, isOpen, onClose, onEdit, onDelete }) =>
   const [executions, setExecutions] = useState([]);
   const [loadingExecutions, setLoadingExecutions] = useState(false);
   const { showSuccess, showError } = useNotification();
+  const [technicianNames, setTechnicianNames] = useState({});
 
   // Load execution history when modal opens
   useEffect(() => {
     if (isOpen && workflow) {
       loadExecutionHistory();
+      loadTechnicianNames();
     } else {
       // Reset state when modal closes
       setTestResults(null);
       setExecutions([]);
+      setTechnicianNames({});
     }
   }, [isOpen, workflow]);
+
+  const loadTechnicianNames = async () => {
+    if (!workflow || !workflow.actions) return;
+    
+    // Find all assign_technician actions with technicianId
+    const technicianIds = workflow.actions
+      .filter(action => action.type === 'assign_technician' && action.config?.technicianId)
+      .map(action => action.config.technicianId);
+    
+    if (technicianIds.length === 0) return;
+    
+    // Fetch names for each technician
+    const names = {};
+    for (const techId of technicianIds) {
+      try {
+        const user = await getUserById(techId);
+        if (user) {
+          names[techId] = `${user.firstName} ${user.lastName}`;
+        }
+      } catch (error) {
+        console.error(`Error fetching technician ${techId}:`, error);
+      }
+    }
+    setTechnicianNames(names);
+  };
 
   const loadExecutionHistory = async () => {
     if (!workflow) return;
@@ -101,12 +130,105 @@ const WorkflowDetailModal = ({ workflow, isOpen, onClose, onEdit, onDelete }) =>
   // Get action label
   const getActionLabel = (type) => {
     const labels = {
-      'send_notification': 'Pošalji obavijest',
       'update_ticket_status': 'Ažuriraj status tiketa',
       'assign_technician': 'Dodijeli tehničara',
       'create_announcement': 'Kreiraj objavu'
     };
     return labels[type] || type;
+  };
+
+  // Render action configuration in user-friendly format
+  const renderActionConfig = (action) => {
+    if (!action.config || Object.keys(action.config).length === 0) {
+      return null;
+    }
+
+    switch (action.type) {
+      case 'update_ticket_status':
+        return (
+          <div className="ml-6 space-y-2">
+            {action.config.newStatus && (
+              <div className="text-sm">
+                <span className="text-gray-400">Novi status:</span>{' '}
+                <Badge variant="info">{action.config.newStatus}</Badge>
+              </div>
+            )}
+            {action.config.ticketId && (
+              <div className="text-sm">
+                <span className="text-gray-400">ID tiketa:</span>{' '}
+                <span className="text-white font-mono text-xs">{action.config.ticketId}</span>
+              </div>
+            )}
+          </div>
+        );
+
+      case 'assign_technician':
+        return (
+          <div className="ml-6 space-y-2">
+            {action.config.assignmentStrategy && (
+              <div className="text-sm">
+                <span className="text-gray-400">Strategija dodjele:</span>{' '}
+                <span className="text-white">
+                  {action.config.assignmentStrategy === 'least_loaded' && 'Najmanje opterećeni'}
+                  {action.config.assignmentStrategy === 'round_robin' && 'Kružno'}
+                  {action.config.assignmentStrategy === 'specific' && 'Specifični tehničar'}
+                </span>
+              </div>
+            )}
+            {action.config.technicianId && (
+              <div className="text-sm">
+                <span className="text-gray-400">Tehničar:</span>{' '}
+                <span className="text-white font-medium">
+                  {technicianNames[action.config.technicianId] || 'Učitavanje...'}
+                </span>
+              </div>
+            )}
+          </div>
+        );
+
+      case 'create_announcement':
+        return (
+          <div className="ml-6 space-y-2">
+            {action.config.title && (
+              <div className="text-sm">
+                <span className="text-gray-400">Naslov:</span>{' '}
+                <span className="text-white font-medium">{action.config.title}</span>
+              </div>
+            )}
+            {action.config.content && (
+              <div className="text-sm">
+                <span className="text-gray-400">Sadržaj:</span>
+                <div className="mt-1 bg-gray-900 rounded p-2 text-white text-xs">
+                  {action.config.content}
+                </div>
+              </div>
+            )}
+            {action.config.category && (
+              <div className="text-sm">
+                <span className="text-gray-400">Kategorija:</span>{' '}
+                <Badge variant="secondary">{action.config.category}</Badge>
+              </div>
+            )}
+            {action.config.priority && (
+              <div className="text-sm">
+                <span className="text-gray-400">Prioritet:</span>{' '}
+                <Badge variant="warning">{action.config.priority}</Badge>
+              </div>
+            )}
+          </div>
+        );
+
+      default:
+        // Fallback to JSON for unknown action types
+        return (
+          <div className="ml-6">
+            <p className="text-xs text-gray-400 mb-1">Konfiguracija:</p>
+            <pre className="bg-gray-900 rounded p-2 text-xs text-gray-300 overflow-x-auto">
+              {JSON.stringify(action.config, null, 2)}
+            </pre>
+          </div>
+        );
+    }
   };
 
   // Get status badge for test result
@@ -173,11 +295,11 @@ const WorkflowDetailModal = ({ workflow, isOpen, onClose, onEdit, onDelete }) =>
             </div>
           </div>
 
-          {/* Trigger Configuration */}
+          {/* Okidač Configuration */}
           <div className="bg-gray-900 rounded-lg p-4">
             <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
               <TriggerIcon size={20} className="text-blue-400" />
-              Trigger
+              Okidač
             </h3>
             <div className="space-y-2">
               <div className="flex items-center gap-2">
@@ -255,14 +377,7 @@ const WorkflowDetailModal = ({ workflow, isOpen, onClose, onEdit, onDelete }) =>
                     <span className="text-white font-medium">{index + 1}.</span>
                     <Badge variant="secondary">{getActionLabel(action.type)}</Badge>
                   </div>
-                  {action.config && Object.keys(action.config).length > 0 && (
-                    <div className="ml-6">
-                      <p className="text-xs text-gray-400 mb-1">Konfiguracija:</p>
-                      <pre className="bg-gray-900 rounded p-2 text-xs text-gray-300 overflow-x-auto">
-                        {JSON.stringify(action.config, null, 2)}
-                      </pre>
-                    </div>
-                  )}
+                  {renderActionConfig(action)}
                 </div>
               ))}
             </div>

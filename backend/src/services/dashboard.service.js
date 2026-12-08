@@ -38,11 +38,11 @@ async function getTicketStats(userId, role) {
     return {
       total: 0,
       byStatus: {
-        'Nova': 0,
+        'Novo': 0,
         'U radu': 0,
         'Na čekanju': 0,
-        'Riješena': 0,
-        'Zatvorena': 0
+        'Riješeno': 0,
+        'Zatvoreno': 0
       }
     };
   } else if (role === 'Registrirani_Korisnik') {
@@ -63,11 +63,11 @@ async function getTicketStats(userId, role) {
 
   // Count tickets by status
   const byStatus = {
-    'Nova': 0,
+    'Novo': 0,
     'U radu': 0,
     'Na čekanju': 0,
-    'Riješena': 0,
-    'Zatvorena': 0
+    'Riješeno': 0,
+    'Zatvoreno': 0
   };
 
   data.forEach(ticket => {
@@ -175,28 +175,108 @@ async function getAssetStats(role) {
 }
 
 /**
- * Get external service status
- * @returns {Promise<Array>} External service statuses
+ * Get average resolution time for resolved tickets (in hours)
+ * Only for Administrator role
+ * @returns {Promise<number|null>} Average resolution time in hours
  */
-async function getExternalServiceStatus() {
+async function getAverageResolutionTime() {
   try {
+    // Get all resolved tickets with created_at and updated_at
     const { data, error } = await supabase
-      .from('external_service_status')
-      .select('*')
-      .gte('cached_until', new Date().toISOString()); // Only get non-expired cache
+      .from('tickets')
+      .select('created_at, updated_at')
+      .eq('status', 'Riješeno');
 
     if (error) {
-      console.warn('Error fetching external service status:', error);
+      console.warn('Error fetching resolved tickets:', error);
+      return null;
+    }
+
+    if (!data || data.length === 0) {
+      return 0; // No resolved tickets yet
+    }
+
+    // Calculate resolution time for each ticket
+    let totalHours = 0;
+    let count = 0;
+
+    data.forEach(ticket => {
+      if (ticket.created_at && ticket.updated_at) {
+        const createdAt = new Date(ticket.created_at);
+        const resolvedAt = new Date(ticket.updated_at);
+        const hours = (resolvedAt - createdAt) / (1000 * 60 * 60); // Convert ms to hours
+        
+        if (hours >= 0) { // Only count valid times
+          totalHours += hours;
+          count++;
+        }
+      }
+    });
+
+    if (count === 0) return 0;
+
+    return Math.round(totalHours / count * 10) / 10; // Round to 1 decimal place
+  } catch (error) {
+    console.warn('Error calculating average resolution time:', error);
+    return null;
+  }
+}
+
+/**
+ * Get technician workload statistics
+ * Only for Administrator role
+ * @returns {Promise<Array>} Array of technician workload data
+ */
+async function getTechnicianWorkload() {
+  try {
+    // Get all technicians
+    const { data: technicians, error: techError } = await supabase
+      .from('users')
+      .select('id, first_name, last_name, email')
+      .eq('role', 'Tehničar')
+      .eq('is_active', true);
+
+    if (techError) {
+      console.warn('Error fetching technicians:', techError);
       return [];
     }
 
-    return data.map(service => ({
-      name: service.service_name,
-      status: service.status,
-      lastChecked: service.last_checked_at
-    }));
+    if (!technicians || technicians.length === 0) {
+      return [];
+    }
+
+    // For each technician, count their active tickets
+    const workloadPromises = technicians.map(async (tech) => {
+      const { count, error } = await supabase
+        .from('tickets')
+        .select('*', { count: 'exact', head: true })
+        .eq('assignee_id', tech.id)
+        .in('status', ['Novo', 'U radu', 'Na čekanju']); // Active tickets only
+
+      if (error) {
+        console.warn(`Error counting tickets for technician ${tech.id}:`, error);
+        return {
+          id: tech.id,
+          name: `${tech.first_name} ${tech.last_name}`,
+          email: tech.email,
+          activeTickets: 0
+        };
+      }
+
+      return {
+        id: tech.id,
+        name: `${tech.first_name} ${tech.last_name}`,
+        email: tech.email,
+        activeTickets: count || 0
+      };
+    });
+
+    const workloadData = await Promise.all(workloadPromises);
+    
+    // Sort by active tickets descending
+    return workloadData.sort((a, b) => b.activeTickets - a.activeTickets);
   } catch (error) {
-    console.warn('Error fetching external service status:', error);
+    console.warn('Error calculating technician workload:', error);
     return [];
   }
 }
@@ -218,13 +298,23 @@ export async function getDashboardStatistics(userId, role) {
   
   // Use cached query helper for automatic caching
   return cachedQuery(cacheKey, async () => {
-    // Fetch fresh statistics - use Promise.all for parallel execution
-    const [ticketStats, announcementStats, assetStats, externalServices] = await Promise.all([
+    // Determine what data to fetch based on role
+    const promises = [
       getTicketStats(userId, role),
       getAnnouncementStats(role),
-      getAssetStats(role),
-      getExternalServiceStatus()
-    ]);
+      getAssetStats(role)
+    ];
+
+    // Add admin-only metrics
+    if (role === 'Administrator') {
+      promises.push(getAverageResolutionTime());
+      promises.push(getTechnicianWorkload());
+    }
+
+    // Fetch fresh statistics - use Promise.all for parallel execution
+    const results = await Promise.all(promises);
+    
+    const [ticketStats, announcementStats, assetStats, ...adminMetrics] = results;
 
     const stats = {
       tickets: ticketStats,
@@ -236,9 +326,17 @@ export async function getDashboardStatistics(userId, role) {
       stats.assets = assetStats;
     }
 
-    // Include external services (all roles can see this)
-    if (externalServices.length > 0) {
-      stats.externalServices = externalServices;
+    // Include admin-only metrics
+    if (role === 'Administrator') {
+      const [avgResolutionTime, technicianWorkload] = adminMetrics;
+      
+      if (avgResolutionTime !== null) {
+        stats.averageResolutionTime = avgResolutionTime;
+      }
+      
+      if (technicianWorkload && technicianWorkload.length > 0) {
+        stats.technicianWorkload = technicianWorkload;
+      }
     }
 
     return stats;

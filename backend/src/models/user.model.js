@@ -279,6 +279,57 @@ export async function countAdministrators() {
 }
 
 /**
+ * Update user profile data
+ * Allows users to update their own basic profile information
+ * 
+ * @param {string} userId - User UUID
+ * @param {Object} updateData - Data to update
+ * @param {string} updateData.first_name - First name
+ * @param {string} updateData.last_name - Last name
+ * @param {string} updateData.email - Email address
+ * @returns {Promise<Object>} Updated user object
+ */
+export async function updateUserProfile(userId, updateData) {
+  try {
+    const updateFields = {
+      updated_at: new Date().toISOString(),
+    };
+
+    // Only include fields that are provided
+    if (updateData.first_name !== undefined) {
+      updateFields.first_name = updateData.first_name;
+    }
+    if (updateData.last_name !== undefined) {
+      updateFields.last_name = updateData.last_name;
+    }
+    if (updateData.email !== undefined) {
+      updateFields.email = updateData.email;
+    }
+
+    const { data, error } = await supabase
+      .from('users')
+      .update(updateFields)
+      .eq('id', userId)
+      .select('id, email, role, first_name, last_name, is_active, created_at, updated_at')
+      .single();
+
+    if (error) {
+      logger.error('Error updating user profile:', error);
+      // Handle unique constraint violation for email
+      if (error.code === '23505') {
+        throw new Error('Email adresa je već u upotrebi');
+      }
+      throw new Error('Greška pri ažuriranju profila');
+    }
+
+    return data;
+  } catch (error) {
+    logger.error('Error in updateUserProfile:', error);
+    throw error;
+  }
+}
+
+/**
  * Create a new user (used during registration)
  * 
  * @param {Object} userData - User data

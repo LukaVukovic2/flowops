@@ -32,6 +32,10 @@ router.get(
   requireRole('Tehničar', 'Administrator'),
   [
     query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Nevažeće ograničenje'),
+    query('role')
+      .optional()
+      .isIn(['Posjetitelj', 'Registrirani_Korisnik', 'Tehničar', 'Administrator'])
+      .withMessage('Nevažeća uloga'),
   ],
   validate,
   usersController.getAssignableUsers
@@ -70,6 +74,24 @@ router.get(
   [param('id').isUUID().withMessage('Nevažeći ID korisnika')],
   validate,
   usersController.getUserById
+);
+
+/**
+ * PUT /api/v1/users/:id
+ * Update user profile information
+ * Users can update their own profile, Administrators can update any profile
+ */
+router.put(
+  '/:id',
+  authMiddleware,
+  [
+    param('id').isUUID().withMessage('Nevažeći ID korisnika'),
+    body('first_name').optional().trim().notEmpty().withMessage('Ime ne može biti prazno'),
+    body('last_name').optional().trim().notEmpty().withMessage('Prezime ne može biti prazno'),
+    body('email').optional().trim().isEmail().withMessage('Nevažeća email adresa'),
+  ],
+  validate,
+  usersController.updateUserProfile
 );
 
 /**

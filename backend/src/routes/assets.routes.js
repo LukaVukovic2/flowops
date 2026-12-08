@@ -42,7 +42,7 @@ router.get(
   [
     query('type')
       .optional()
-      .isIn(['Hardware', 'Software', 'Network', 'Peripheral'])
+      .isIn(['Hardver', 'Softver', 'Mreža', 'Periferija'])
       .withMessage('Nevažeća vrsta imovine'),
     query('status')
       .optional()
@@ -76,7 +76,7 @@ router.post(
     body('type')
       .notEmpty()
       .withMessage('Vrsta imovine je obavezna')
-      .isIn(['Hardware', 'Software', 'Network', 'Peripheral'])
+      .isIn(['Hardver', 'Softver', 'Network', 'Peripheral'])
       .withMessage('Nevažeća vrsta imovine'),
     body('status')
       .notEmpty()
@@ -168,7 +168,7 @@ router.put(
       .withMessage('Naziv ne smije biti duži od 255 znakova'),
     body('type')
       .optional()
-      .isIn(['Hardware', 'Software', 'Network', 'Peripheral'])
+      .isIn(['Hardver', 'Softver', 'Network', 'Peripheral'])
       .withMessage('Nevažeća vrsta imovine'),
     body('status')
       .optional()

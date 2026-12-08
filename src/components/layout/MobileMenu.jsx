@@ -14,6 +14,7 @@ import {
   Workflow,
   Users,
   FileText,
+  User,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -50,7 +51,7 @@ const MobileMenu = ({ isOpen, onClose }) => {
     },
     {
       name: 'Objave',
-      path: '/announcements',
+      path: '/internal/announcements',
       icon: Megaphone,
       roles: ['Administrator', 'Tehničar', 'Registrirani_Korisnik', 'Posjetitelj'],
     },
@@ -59,6 +60,12 @@ const MobileMenu = ({ isOpen, onClose }) => {
       path: '/assets',
       icon: Package,
       roles: ['Administrator', 'Tehničar'],
+    },
+    {
+      name: 'Moja oprema',
+      path: '/my-equipment',
+      icon: Package,
+      roles: ['Registrirani_Korisnik'],
     },
     {
       name: 'Tijekovi rada',
@@ -127,11 +134,22 @@ const MobileMenu = ({ isOpen, onClose }) => {
           })}
         </nav>
 
-        {/* Footer */}
-        <div className="px-4 py-3 border-t border-neutral-700">
-          <p className="text-xs text-gray-500 text-center">
-            FlowOps Platform v1.0
-          </p>
+        {/* Profile link at the bottom */}
+        <div className="px-2 py-4 border-t border-neutral-700">
+          <NavLink
+            to="/profile"
+            onClick={onClose}
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium transition-colors touch-manipulation ${
+                isActive
+                  ? 'bg-primary-600 text-white'
+                  : 'text-gray-300 hover:bg-neutral-800 hover:text-white active:bg-neutral-700'
+              }`
+            }
+          >
+            <User className="h-6 w-6 flex-shrink-0" />
+            <span>Moj profil</span>
+          </NavLink>
         </div>
       </div>
     </>

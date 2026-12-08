@@ -7,7 +7,7 @@
 import React, { memo } from 'react';
 import { Clock, User } from 'lucide-react';
 import StatusBadge from './StatusBadge';
-import { formatDateTime } from '../../utils/dateFormatter';
+import { formatRelativeTime } from '../../utils/dateFormatter';
 
 const TicketCard = memo(({ ticket, onClick }) => {
   const {
@@ -66,13 +66,13 @@ const TicketCard = memo(({ ticket, onClick }) => {
         {/* Timestamps */}
         <div className="flex items-center gap-2">
           <Clock size={14} />
-          <span>Kreirano: {formatDateTime(createdAt)}</span>
+          <span>Kreirano {formatRelativeTime(createdAt)}</span>
         </div>
 
         {updatedAt && updatedAt !== createdAt && (
           <div className="flex items-center gap-2">
             <Clock size={14} />
-            <span>Ažurirano: {formatDateTime(updatedAt)}</span>
+            <span>Ažurirano {formatRelativeTime(updatedAt)}</span>
           </div>
         )}
       </div>

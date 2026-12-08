@@ -16,7 +16,6 @@ const VALID_TRIGGER_TYPES = [
 ];
 
 const VALID_ACTION_TYPES = [
-  'send_notification',
   'update_ticket_status',
   'assign_technician',
   'create_announcement'
