@@ -1,128 +1,121 @@
 /**
  * AssetFilters Component
- * Filter component for filtering assets by type, status, and location
- * Requirements: 8.8, 8.10, 12.1, 17.3
+ * Filter controls for asset list
+ * Requirements: 8.8, 8.9
  */
 
-import React from 'react';
-import { X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Filter, X } from 'lucide-react';
+import Select from '../common/Select';
+import Input from '../common/Input';
+import Button from '../common/Button';
 
-const AssetFilters = ({ 
-  filters = {}, 
-  onFilterChange, 
-  locations = [],
-  onClearFilters 
-}) => {
-  const handleTypeChange = (e) => {
-    onFilterChange({ ...filters, type: e.target.value });
+const AssetFilters = ({ onFilterChange, initialFilters = {} }) => {
+  const [filters, setFilters] = useState({
+    type: initialFilters.type || '',
+    status: initialFilters.status || '',
+    location: initialFilters.location || '',
+  });
+
+  const [showFilters, setShowFilters] = useState(false);
+
+  const typeOptions = [
+    { value: '', label: 'Svi tipovi' },
+    { value: 'Hardware', label: 'Hardware' },
+    { value: 'Software', label: 'Software' },
+    { value: 'Network', label: 'Mrežna oprema' },
+    { value: 'Peripheral', label: 'Periferija' },
+  ];
+
+  const statusOptions = [
+    { value: '', label: 'Svi statusi' },
+    { value: 'Active', label: 'Aktivan' },
+    { value: 'Inactive', label: 'Neaktivan' },
+    { value: 'Maintenance', label: 'Održavanje' },
+    { value: 'Retired', label: 'Umirovljen' },
+  ];
+
+  const handleFilterChange = (field, value) => {
+    const newFilters = {
+      ...filters,
+      [field]: value,
+    };
+    setFilters(newFilters);
+    onFilterChange?.(newFilters);
   };
 
-  const handleStatusChange = (e) => {
-    onFilterChange({ ...filters, status: e.target.value });
+  const handleClearFilters = () => {
+    const clearedFilters = {
+      type: '',
+      status: '',
+      location: '',
+    };
+    setFilters(clearedFilters);
+    onFilterChange?.(clearedFilters);
   };
 
-  const handleLocationChange = (e) => {
-    onFilterChange({ ...filters, location: e.target.value });
-  };
-
-  const hasActiveFilters = () => {
-    return filters.type || filters.status || filters.location;
-  };
+  const hasActiveFilters = filters.type || filters.status || filters.location;
 
   return (
-    <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 mb-6">
+    <div className="bg-gray-800 rounded-lg border border-gray-700 p-4">
+      {/* Filter Toggle Header */}
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-medium text-white">Filteri</h3>
-        {hasActiveFilters() && (
-          <button
-            onClick={onClearFilters}
-            className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
+        <button
+          onClick={() => setShowFilters(!showFilters)}
+          className="flex items-center gap-2 text-white hover:text-blue-400 transition-colors"
+        >
+          <Filter size={20} />
+          <span className="font-medium">Filteri</span>
+          {hasActiveFilters && (
+            <span className="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full">
+              {[filters.type, filters.status, filters.location].filter(Boolean).length}
+            </span>
+          )}
+        </button>
+
+        {hasActiveFilters && (
+          <Button
+            variant="ghost"
+            size="small"
+            onClick={handleClearFilters}
           >
-            <X size={16} />
-            Očisti filtere
-          </button>
+            <X size={16} className="mr-1" />
+            Obriši filtere
+          </Button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Type filter */}
-        <div>
-          <label 
-            htmlFor="type-filter" 
-            className="block text-sm font-medium text-gray-300 mb-2"
-          >
-            Tip
-          </label>
-          <select
-            id="type-filter"
-            value={filters.type || ''}
-            onChange={handleTypeChange}
-            className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="">Svi tipovi</option>
-            <option value="Hardware">Hardware</option>
-            <option value="Software">Software</option>
-            <option value="Network">Network</option>
-            <option value="Peripheral">Peripheral</option>
-          </select>
-        </div>
+      {/* Filter Controls */}
+      {showFilters && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Type Filter */}
+          <Select
+            label="Tip"
+            name="type"
+            options={typeOptions}
+            value={filters.type}
+            onChange={(e) => handleFilterChange('type', e.target.value)}
+          />
 
-        {/* Status filter */}
-        <div>
-          <label 
-            htmlFor="status-filter" 
-            className="block text-sm font-medium text-gray-300 mb-2"
-          >
-            Status
-          </label>
-          <select
-            id="status-filter"
-            value={filters.status || ''}
-            onChange={handleStatusChange}
-            className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="">Svi statusi</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-            <option value="Maintenance">Maintenance</option>
-            <option value="Retired">Retired</option>
-          </select>
-        </div>
+          {/* Status Filter */}
+          <Select
+            label="Status"
+            name="status"
+            options={statusOptions}
+            value={filters.status}
+            onChange={(e) => handleFilterChange('status', e.target.value)}
+          />
 
-        {/* Location filter */}
-        <div>
-          <label 
-            htmlFor="location-filter" 
-            className="block text-sm font-medium text-gray-300 mb-2"
-          >
-            Lokacija
-          </label>
-          {locations.length > 0 ? (
-            <select
-              id="location-filter"
-              value={filters.location || ''}
-              onChange={handleLocationChange}
-              className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">Sve lokacije</option>
-              {locations.map((location, index) => (
-                <option key={index} value={location}>
-                  {location}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              type="text"
-              id="location-filter"
-              value={filters.location || ''}
-              onChange={handleLocationChange}
-              placeholder="Filtriraj po lokaciji"
-              className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          )}
+          {/* Location Filter */}
+          <Input
+            label="Lokacija"
+            name="location"
+            placeholder="Pretraži po lokaciji..."
+            value={filters.location}
+            onChange={(e) => handleFilterChange('location', e.target.value)}
+          />
         </div>
-      </div>
+      )}
     </div>
   );
 };

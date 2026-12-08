@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from '../../context/TranslationContext';
 import { loginSchema } from '../../schemas/authSchemas';
 import { Button, Input } from '../../components/common';
 
@@ -20,6 +21,7 @@ import { Button, Input } from '../../components/common';
 const LoginPage = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated, isLoading: authLoading, error: authError, clearError } = useAuth();
+  const { t } = useTranslation();
   const [serverError, setServerError] = useState(null);
 
   const {
@@ -59,7 +61,7 @@ const LoginPage = () => {
       // Navigation happens automatically via useEffect when isAuthenticated changes
     } catch (error) {
       // Error is already set in AuthContext, but we can display it locally too
-      const errorMessage = error.response?.data?.message || 'Greška pri prijavi. Provjerite email i lozinku.';
+      const errorMessage = error.response?.data?.message || t('auth.loginError');
       setServerError(errorMessage);
     }
   };
@@ -78,10 +80,10 @@ const LoginPage = () => {
             </div>
           </div>
           <h1 className="mt-4 text-3xl font-bold text-white">
-            Prijava
+            {t('auth.login')}
           </h1>
           <p className="mt-2 text-gray-400">
-            Prijavite se na FlowOps platformu
+            {t('auth.welcomeMessage')}
           </p>
         </div>
 
@@ -97,7 +99,7 @@ const LoginPage = () => {
 
             {/* Email field */}
             <Input
-              label="Email adresa"
+              label={t('auth.email')}
               name="email"
               type="email"
               placeholder="ime@primjer.com"
@@ -109,10 +111,10 @@ const LoginPage = () => {
 
             {/* Password field */}
             <Input
-              label="Lozinka"
+              label={t('auth.password')}
               name="password"
               type="password"
-              placeholder="Unesite lozinku"
+              placeholder={t('auth.password')}
               required
               error={errors.password?.message}
               disabled={isLoading}
@@ -125,7 +127,7 @@ const LoginPage = () => {
                 to="/forgot-password"
                 className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
               >
-                Zaboravili ste lozinku?
+                {t('auth.forgotPassword')}
               </Link>
             </div>
 
@@ -137,19 +139,19 @@ const LoginPage = () => {
               disabled={isLoading}
               loading={isLoading}
             >
-              {isLoading ? 'Prijavljivanje...' : 'Prijavi se'}
+              {isLoading ? t('auth.loggingIn') : t('auth.loginButton')}
             </Button>
           </form>
 
           {/* Register link */}
           <div className="mt-6 text-center">
             <p className="text-gray-400 text-sm">
-              Nemate račun?{' '}
+              {t('auth.noAccount')}{' '}
               <Link
                 to="/register"
                 className="text-blue-400 hover:text-blue-300 font-medium transition-colors"
               >
-                Registrirajte se
+                {t('auth.signUpLink')}
               </Link>
             </p>
           </div>
@@ -157,7 +159,7 @@ const LoginPage = () => {
 
         {/* Footer */}
         <p className="text-center text-gray-500 text-sm">
-          &copy; 2024 FlowOps. Sva prava pridržana.
+          &copy; 2026 FlowOps. {t('auth.copyright')}
         </p>
       </div>
     </div>

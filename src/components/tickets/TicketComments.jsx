@@ -13,7 +13,7 @@ import Button from '../common/Button';
 import { commentSchema } from '../../schemas/ticketSchemas';
 import { formatDateTime } from '../../utils/dateFormatter';
 import { getTicketComments, addTicketComment } from '../../services/ticketService';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 const TicketComments = ({ ticketId }) => {
   const { user } = useAuth();

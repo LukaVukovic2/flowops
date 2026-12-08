@@ -1,28 +1,30 @@
 /**
  * AnnouncementCard Component
  * Card display for announcement with image, category, and formatted date
- * Requirements: 3.3, 3.9, 3.10, 12.2
+ * Optimized with React.memo and lazy image loading
+ * Requirements: 3.3, 3.9, 3.10, 12.2, 36.1
  */
 
-import React from 'react';
+import React, { memo } from 'react';
 import { Calendar, User } from 'lucide-react';
 import { formatDateTime } from '../../utils/dateFormatter.js';
 import CategoryBadge from './CategoryBadge.jsx';
+import LazyImage from '../common/LazyImage.jsx';
 
-const AnnouncementCard = ({ announcement, onClick }) => {
+const AnnouncementCard = memo(({ announcement, onClick }) => {
   const {
     id,
     title,
     content,
-    imageUrl,
+    image_url,
     category,
     author,
-    publishedAt,
-    createdAt
+    published_at,
+    created_at
   } = announcement;
 
-  // Use publishedAt if available, otherwise createdAt
-  const displayDate = publishedAt || createdAt;
+  // Use published_at if available, otherwise created_at
+  const displayDate = published_at || created_at;
 
   // Truncate content for preview (first 150 characters)
   const contentPreview = content.length > 150 
@@ -32,17 +34,16 @@ const AnnouncementCard = ({ announcement, onClick }) => {
   return (
     <article 
       className="bg-gray-800 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow cursor-pointer border border-gray-700"
-      onClick={() => onClick?.(id)}
+      onClick={() => onClick?.(announcement)}
     >
-      {/* Image */}
-      {imageUrl && (
-        <div className="w-full h-48 overflow-hidden bg-gray-700">
-          <img 
-            src={imageUrl} 
-            alt={title}
-            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-          />
-        </div>
+      {/* Image with optimized lazy loading for performance */}
+      {image_url && (
+        <LazyImage
+          src={image_url}
+          alt={title}
+          className="w-full h-48 hover:scale-105 transition-transform duration-300"
+          placeholderClassName="w-full h-48"
+        />
       )}
 
       {/* Content */}
@@ -77,8 +78,8 @@ const AnnouncementCard = ({ announcement, onClick }) => {
             <div className="flex items-center gap-1">
               <User size={16} />
               <span>
-                {author.firstName && author.lastName 
-                  ? `${author.firstName} ${author.lastName}`
+                {author.first_name && author.last_name 
+                  ? `${author.first_name} ${author.last_name}`
                   : author.email}
               </span>
             </div>
@@ -87,6 +88,8 @@ const AnnouncementCard = ({ announcement, onClick }) => {
       </div>
     </article>
   );
-};
+});
+
+AnnouncementCard.displayName = 'AnnouncementCard';
 
 export default AnnouncementCard;

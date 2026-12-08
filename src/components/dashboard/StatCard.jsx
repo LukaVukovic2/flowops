@@ -1,12 +1,13 @@
 /**
  * StatCard Component
  * Displays a statistic with icon and label
- * Requirements: 6.1, 6.2, 12.1
+ * Optimized with React.memo for performance
+ * Requirements: 6.1, 6.2, 12.1, 36.1
  */
 
-import React from 'react';
+import React, { memo } from 'react';
 
-const StatCard = ({ 
+const StatCard = memo(({ 
   title, 
   value, 
   icon: Icon, 
@@ -61,6 +62,8 @@ const StatCard = ({
       </div>
     </div>
   );
-};
+});
+
+StatCard.displayName = 'StatCard';
 
 export default StatCard;

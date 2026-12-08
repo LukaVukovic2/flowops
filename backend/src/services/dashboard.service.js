@@ -2,44 +2,20 @@
  * Dashboard Service
  * Business logic for dashboard statistics and activity
  * Requirements: 6.1, 6.2, 6.8, 6.9
+ * Performance optimizations: Requirement 36.2
  */
 
 import supabase from '../config/database.js';
+import cache, { cachedQuery, invalidatePattern } from '../utils/cache.js';
 
 // Cache configuration
 const CACHE_TTL = 30000; // 30 seconds in milliseconds
-const cache = {
-  data: null,
-  timestamp: null,
-  userRole: null,
-  userId: null
-};
 
 /**
- * Check if cache is valid for the given user and role
+ * Generate cache key for user-specific dashboard data
  */
-function isCacheValid(userId, role) {
-  if (!cache.data || !cache.timestamp) {
-    return false;
-  }
-
-  const now = Date.now();
-  const isExpired = (now - cache.timestamp) > CACHE_TTL;
-  
-  // Cache is only valid for the same user/role combination
-  const isSameUser = cache.userId === userId && cache.userRole === role;
-  
-  return !isExpired && isSameUser;
-}
-
-/**
- * Update cache with new data
- */
-function updateCache(userId, role, data) {
-  cache.data = data;
-  cache.timestamp = Date.now();
-  cache.userId = userId;
-  cache.userRole = role;
+function getDashboardCacheKey(userId, role) {
+  return `dashboard:stats:${userId}:${role}`;
 }
 
 /**
@@ -49,6 +25,7 @@ function updateCache(userId, role, data) {
  * @returns {Promise<Object>} Ticket counts by status
  */
 async function getTicketStats(userId, role) {
+  // Optimized: Select only the status column for counting to reduce data transfer
   let query = supabase
     .from('tickets')
     .select('status', { count: 'exact', head: false });
@@ -113,6 +90,7 @@ async function getAnnouncementStats(role) {
   // Requirement 6.8, 6.9: All roles can see published announcements
   // Tehničar and Administrator can see unpublished counts as well
   
+  // Optimized: Use count query with head: true to avoid fetching data
   let totalQuery = supabase
     .from('announcements')
     .select('*', { count: 'exact', head: true })
@@ -162,6 +140,7 @@ async function getAssetStats(role) {
 
   // Check if assets table exists, return null if not (assets not implemented yet)
   try {
+    // Optimized: Select only the status column for counting to reduce data transfer
     const { data, error } = await supabase
       .from('assets')
       .select('status', { count: 'exact', head: false });
@@ -228,55 +207,70 @@ async function getExternalServiceStatus() {
  * Requirement 6.2: Display real-time ticket counts by status
  * Requirement 6.8: Different content based on role
  * Requirement 6.9: Posjetitelj sees only public information
+ * Performance: Cache results for 30 seconds per user/role
  * 
  * @param {string} userId - User ID
  * @param {string} role - User role
  * @returns {Promise<Object>} Dashboard statistics
  */
 export async function getDashboardStatistics(userId, role) {
-  // Check cache first
-  if (isCacheValid(userId, role)) {
-    return cache.data;
+  const cacheKey = getDashboardCacheKey(userId, role);
+  
+  // Use cached query helper for automatic caching
+  return cachedQuery(cacheKey, async () => {
+    // Fetch fresh statistics - use Promise.all for parallel execution
+    const [ticketStats, announcementStats, assetStats, externalServices] = await Promise.all([
+      getTicketStats(userId, role),
+      getAnnouncementStats(role),
+      getAssetStats(role),
+      getExternalServiceStatus()
+    ]);
+
+    const stats = {
+      tickets: ticketStats,
+      announcements: announcementStats
+    };
+
+    // Only include assets for Tehničar and Administrator
+    if (assetStats !== null) {
+      stats.assets = assetStats;
+    }
+
+    // Include external services (all roles can see this)
+    if (externalServices.length > 0) {
+      stats.externalServices = externalServices;
+    }
+
+    return stats;
+  }, CACHE_TTL);
+}
+
+/**
+ * Invalidate dashboard cache for a specific user
+ * Call this when user-specific data changes (e.g., new ticket created)
+ * @param {string} userId - User ID
+ * @param {string} role - User role
+ */
+export function invalidateDashboardCache(userId, role) {
+  if (userId && role) {
+    const cacheKey = getDashboardCacheKey(userId, role);
+    cache.delete(cacheKey);
+  } else {
+    // Invalidate all dashboard caches
+    invalidatePattern('dashboard:stats:');
   }
-
-  // Fetch fresh statistics
-  const [ticketStats, announcementStats, assetStats, externalServices] = await Promise.all([
-    getTicketStats(userId, role),
-    getAnnouncementStats(role),
-    getAssetStats(role),
-    getExternalServiceStatus()
-  ]);
-
-  const stats = {
-    tickets: ticketStats,
-    announcements: announcementStats
-  };
-
-  // Only include assets for Tehničar and Administrator
-  if (assetStats !== null) {
-    stats.assets = assetStats;
-  }
-
-  // Include external services (all roles can see this)
-  if (externalServices.length > 0) {
-    stats.externalServices = externalServices;
-  }
-
-  // Update cache
-  updateCache(userId, role, stats);
-
-  return stats;
 }
 
 /**
  * Get recent activity (tickets and announcements)
+ * Performance: Fetches both queries in parallel using Promise.all
  * @param {string} userId - User ID
  * @param {string} role - User role
  * @param {number} limit - Number of items to return
  * @returns {Promise<Object>} Recent activity
  */
 export async function getRecentActivity(userId, role, limit = 10) {
-  // Get recent tickets based on role
+  // Optimized: Select only necessary columns to reduce data transfer
   let ticketQuery = supabase
     .from('tickets')
     .select(`

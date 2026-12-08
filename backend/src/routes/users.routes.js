@@ -5,13 +5,37 @@
  */
 
 import express from 'express';
+import { body, param, query } from 'express-validator';
 import { authMiddleware, requireRole } from '../middleware/auth.js';
+import { validate } from '../middleware/validation.js';
+import { 
+  auditRoleChange, 
+  auditUserDeactivation, 
+  auditUserActivation, 
+  auditPasswordReset 
+} from '../middleware/auditLogger.js';
 import * as usersController from '../controllers/users.controller.js';
 
 const router = express.Router();
 
 // All user management routes require Administrator role
 // Requirement 5.9: Require Administrator role for user administration functions
+
+/**
+ * GET /api/v1/users/assignable
+ * Get list of users for assignment purposes (accessible to Tehničar and Administrator)
+ * Returns active users only
+ */
+router.get(
+  '/assignable',
+  authMiddleware,
+  requireRole('Tehničar', 'Administrator'),
+  [
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Nevažeće ograničenje'),
+  ],
+  validate,
+  usersController.getAssignableUsers
+);
 
 /**
  * GET /api/v1/users
@@ -22,6 +46,15 @@ router.get(
   '/',
   authMiddleware,
   requireRole('Administrator'),
+  [
+    query('role')
+      .optional()
+      .isIn(['Posjetitelj', 'Registrirani_Korisnik', 'Tehničar', 'Administrator'])
+      .withMessage('Nevažeća uloga'),
+    query('page').optional().isInt({ min: 1 }).withMessage('Nevažeći broj stranice'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Nevažeće ograničenje'),
+  ],
+  validate,
   usersController.getUsers
 );
 
@@ -34,6 +67,8 @@ router.get(
   '/:id',
   authMiddleware,
   requireRole('Administrator'),
+  [param('id').isUUID().withMessage('Nevažeći ID korisnika')],
+  validate,
   usersController.getUserById
 );
 
@@ -46,6 +81,16 @@ router.patch(
   '/:id/role',
   authMiddleware,
   requireRole('Administrator'),
+  [
+    param('id').isUUID().withMessage('Nevažeći ID korisnika'),
+    body('role')
+      .notEmpty()
+      .withMessage('Uloga je obavezna')
+      .isIn(['Posjetitelj', 'Registrirani_Korisnik', 'Tehničar', 'Administrator'])
+      .withMessage('Nevažeća uloga'),
+  ],
+  validate,
+  auditRoleChange(),
   usersController.updateUserRole
 );
 
@@ -58,6 +103,9 @@ router.patch(
   '/:id/deactivate',
   authMiddleware,
   requireRole('Administrator'),
+  [param('id').isUUID().withMessage('Nevažeći ID korisnika')],
+  validate,
+  auditUserDeactivation(),
   usersController.deactivateUser
 );
 
@@ -69,6 +117,9 @@ router.patch(
   '/:id/activate',
   authMiddleware,
   requireRole('Administrator'),
+  [param('id').isUUID().withMessage('Nevažeći ID korisnika')],
+  validate,
+  auditUserActivation(),
   usersController.activateUser
 );
 
@@ -81,6 +132,16 @@ router.patch(
   '/:id/reset-password',
   authMiddleware,
   requireRole('Administrator'),
+  [
+    param('id').isUUID().withMessage('Nevažeći ID korisnika'),
+    body('newPassword')
+      .notEmpty()
+      .withMessage('Nova lozinka je obavezna')
+      .isLength({ min: 8 })
+      .withMessage('Lozinka mora imati najmanje 8 znakova'),
+  ],
+  validate,
+  auditPasswordReset(),
   usersController.resetUserPassword
 );
 

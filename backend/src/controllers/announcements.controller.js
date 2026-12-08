@@ -296,13 +296,13 @@ export async function updateAnnouncementHandler(req, res) {
 export async function publishAnnouncementHandler(req, res) {
   try {
     const { id } = req.params;
-    const { publish } = req.body;
+    const { isPublished } = req.body;
 
-    // Validate publish parameter
-    if (typeof publish !== 'boolean') {
+    // Validate isPublished parameter
+    if (typeof isPublished !== 'boolean') {
       return res.status(400).json({
         error: 'Validacijska greška',
-        message: 'Parametar "publish" mora biti true ili false',
+        message: 'Parametar "isPublished" mora biti true ili false',
       });
     }
 
@@ -327,7 +327,7 @@ export async function publishAnnouncementHandler(req, res) {
     }
 
     let updatedAnnouncement;
-    if (publish) {
+    if (isPublished) {
       updatedAnnouncement = await publishAnnouncement(id);
       logger.info(`Announcement published: ${id} by user ${req.user.userId}`);
     } else {

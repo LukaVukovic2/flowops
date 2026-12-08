@@ -38,7 +38,7 @@ const TicketHistory = ({ ticketId }) => {
     if (action.includes('status')) {
       return <AlertCircle size={16} className="text-blue-400" />;
     }
-    if (action.includes('assign')) {
+    if (action.includes('assign') || action === 'workflow_assignment') {
       return <User size={16} className="text-green-400" />;
     }
     return <FileText size={16} className="text-gray-400" />;
@@ -74,6 +74,17 @@ const TicketHistory = ({ ticketId }) => {
           {' u '}
           <span className="text-green-400">{formatValue(newValue)}</span>
         </>
+      );
+    }
+
+    if (action === 'workflow_assignment') {
+      return (
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-900/30 text-purple-300 border border-purple-700">
+            Workflow
+          </span>
+          <span className="text-gray-300">{newValue}</span>
+        </div>
       );
     }
 

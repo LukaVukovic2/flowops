@@ -1,11 +1,9 @@
 /**
- * Asset Components Export
+ * Assets Components Index
+ * Centralized exports for asset-related components
  */
 
-export { default as AssetList } from './AssetList';
-export { default as AssetCard } from './AssetCard';
-export { default as AssetDetail } from './AssetDetail';
-export { default as AssetForm } from './AssetForm';
-export { default as AssetFilters } from './AssetFilters';
-export { default as AssetTypeBadge } from './AssetTypeBadge';
-export { default as AssetStatusBadge } from './AssetStatusBadge';
+export { default as AssetCard } from './AssetCard.jsx';
+export { default as AssetDetail } from './AssetDetail.jsx';
+export { default as AssetForm } from './AssetForm.jsx';
+export { default as AssetFilters } from './AssetFilters.jsx';

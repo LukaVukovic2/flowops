@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    button:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 4px;
+      display: none;
+    }
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .info {
+      background-color: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+    pre {
+      background-color: #f4f4f4;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 FlowOps Registration Test</h1>
+    
+    <div class="info">
+      <strong>Purpose:</strong> This page tests the registration endpoint directly from the browser.
+      <br><strong>API Endpoint:</strong> http://localhost:3000/api/v1/auth/register
+    </div>
+
+    <form id="registrationForm">
+      <div class="form-group">
+        <label for="firstName">First Name:</label>
+        <input type="text" id="firstName" name="firstName" value="Test" required>
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">Last Name:</label>
+        <input type="text" id="lastName" name="lastName" value="User" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" value="" placeholder="test@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" value="TestPassword123!" required>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password:</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" value="TestPassword123!" required>
+      </div>
+
+      <button type="submit" id="submitBtn">Register New User</button>
+    </form>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    // Generate random email on page load
+    document.getElementById('email').value = `test_${Date.now()}@flowops.hr`;
+
+    document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      const resultDiv = document.getElementById('result');
+      
+      // Disable button and show loading state
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Registering...';
+      resultDiv.style.display = 'none';
+      
+      // Get form data
+      const formData = {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+      };
+
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      // Validate passwords match
+      if (formData.password !== confirmPassword) {
+        showResult('error', 'Passwords do not match!');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Register New User';
+        return;
+      }
+
+      try {
+        console.log('Sending registration request with data:', formData);
+        
+        const response = await fetch('http://localhost:3000/api/v1/auth/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+        });
+
+        const data = await response.json();
+        
+        console.log('Response status:', response.status);
+        console.log('Response data:', data);
+
+        if (response.ok) {
+          showResult('success', `
+            <strong>✅ Registration Successful!</strong><br><br>
+            <strong>User ID:</strong> ${data.user.id}<br>
+            <strong>Email:</strong> ${data.user.email}<br>
+            <strong>Role:</strong> ${data.user.role}<br>
+            <strong>Name:</strong> ${data.user.firstName} ${data.user.lastName}<br>
+            <strong>Token Received:</strong> ${data.token ? 'Yes' : 'No'}<br><br>
+            <pre>${JSON.stringify(data, null, 2)}</pre>
+          `);
+          
+          // Generate new email for next test
+          document.getElementById('email').value = `test_${Date.now()}@flowops.hr`;
+        } else {
+          showResult('error', `
+            <strong>❌ Registration Failed</strong><br><br>
+            <strong>Status:</strong> ${response.status}<br>
+            <strong>Error:</strong> ${data.error || 'Unknown error'}<br>
+            <strong>Message:</strong> ${data.message || 'No message provided'}<br><br>
+            <pre>${JSON.stringify(data, null, 2)}</pre>
+          `);
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        showResult('error', `
+          <strong>❌ Network Error</strong><br><br>
+          <strong>Error:</strong> ${error.message}<br><br>
+          <strong>Possible causes:</strong><br>
+          - Backend server is not running<br>
+          - CORS is blocking the request<br>
+          - Network connection issue<br><br>
+          <strong>To fix:</strong> Make sure the backend server is running on http://localhost:3000
+        `);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Register New User';
+      }
+    });
+
+    function showResult(type, message) {
+      const resultDiv = document.getElementById('result');
+      resultDiv.className = `result ${type}`;
+      resultDiv.innerHTML = message;
+      resultDiv.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

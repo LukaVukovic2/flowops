@@ -96,6 +96,7 @@ The FlowOps database consists of **11 tables** organized into logical domains:
 - `idx_tickets_status` on (status)
 - `idx_tickets_creator_id` on (creator_id)
 - `idx_tickets_assignee_id` on (assignee_id)
+- `idx_tickets_asset_id` on (asset_id)
 - `idx_tickets_created_at` on (created_at DESC)
 
 **Relationships:**
@@ -414,6 +415,156 @@ The FlowOps database consists of **11 tables** organized into logical domains:
 
 ## Entity Relationship Diagram
 
+### Visual ER Diagram (Mermaid)
+
+```mermaid
+erDiagram
+    users ||--o{ tickets : "creates (creator_id)"
+    users ||--o{ tickets : "assigned to (assignee_id)"
+    users ||--o{ ticket_history : "modifies"
+    users ||--o{ ticket_comments : "authors"
+    users ||--o{ announcements : "authors"
+    users ||--o{ workflow_rules : "creates"
+    users ||--o{ audit_logs : "performs actions"
+    
+    tickets ||--o{ ticket_history : "has history"
+    tickets ||--o{ ticket_comments : "has comments"
+    assets ||--o{ tickets : "linked to"
+    
+    announcement_categories ||--o{ announcements : "categorizes"
+    
+    workflow_rules ||--o{ workflow_executions : "executes"
+    
+    users {
+        uuid id PK
+        varchar email UK
+        varchar password_hash
+        varchar role
+        varchar first_name
+        varchar last_name
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    tickets {
+        uuid id PK
+        varchar title
+        text description
+        varchar status
+        varchar priority
+        uuid creator_id FK
+        uuid assignee_id FK
+        uuid asset_id FK
+        timestamp created_at
+        timestamp updated_at
+        timestamp resolved_at
+        timestamp closed_at
+    }
+    
+    ticket_history {
+        uuid id PK
+        uuid ticket_id FK
+        uuid user_id FK
+        varchar action
+        text old_value
+        text new_value
+        timestamp created_at
+    }
+    
+    ticket_comments {
+        uuid id PK
+        uuid ticket_id FK
+        uuid author_id FK
+        text content
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    announcement_categories {
+        uuid id PK
+        varchar name UK
+        text description
+        varchar color
+        timestamp created_at
+    }
+    
+    announcements {
+        uuid id PK
+        varchar title
+        text content
+        uuid author_id FK
+        uuid category_id FK
+        text image_url
+        boolean is_published
+        timestamp published_at
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at
+    }
+    
+    assets {
+        uuid id PK
+        varchar name
+        varchar type
+        varchar status
+        varchar serial_number
+        varchar model
+        varchar manufacturer
+        varchar location
+        date purchase_date
+        date warranty_expiry
+        text notes
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    workflow_rules {
+        uuid id PK
+        varchar name
+        text description
+        boolean is_enabled
+        varchar trigger_type
+        jsonb trigger_config
+        jsonb actions
+        uuid created_by FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    workflow_executions {
+        uuid id PK
+        uuid workflow_rule_id FK
+        jsonb trigger_data
+        varchar status
+        text error_message
+        timestamp executed_at
+    }
+    
+    audit_logs {
+        uuid id PK
+        uuid user_id FK
+        varchar action_type
+        varchar resource_type
+        uuid resource_id
+        jsonb details
+        inet ip_address
+        text user_agent
+        timestamp created_at
+    }
+    
+    external_service_status {
+        uuid id PK
+        varchar service_name UK
+        varchar status
+        jsonb status_data
+        timestamp last_checked_at
+        timestamp cached_until
+    }
+```
+
+### Text-Based Relationship Summary
+
 ```
 users
   ├─→ tickets (creator_id, assignee_id)
@@ -521,6 +672,7 @@ All migrations are located in `supabase/migrations/`:
 4. `20240102000000_create_tickets_tables.sql`
 5. `20240102000000_create_workflow_tables.sql`
 6. `20240103000000_create_audit_logs_and_external_service_status_tables.sql`
+7. `20240103000000_add_asset_fk_to_tickets.sql`
 
 **Apply in this order** to respect dependencies.
 
@@ -629,7 +781,7 @@ All migrations are located in `supabase/migrations/`:
 
 - **Current Version:** 1.0
 - **Last Updated:** 2024-01-03
-- **Migration Count:** 6 files
+- **Migration Count:** 7 files
 - **Total Tables:** 11
 - **Total Indexes:** 30+
 
@@ -665,5 +817,216 @@ node check-schema.js
 
 ---
 
-**Last Updated:** November 17, 2026  
-**Status:** ✅ Production Ready
+## Quick Reference Table Summary
+
+| Table Name | Purpose | Key Relationships | Row Estimate |
+|------------|---------|-------------------|--------------|
+| users | User accounts and authentication | Referenced by 6 other tables | ~50-500 |
+| tickets | IT support tickets | Links to users, assets | ~1000-10000 |
+| ticket_history | Ticket change audit trail | Child of tickets | ~5000-50000 |
+| ticket_comments | Ticket discussions | Child of tickets | ~2000-20000 |
+| announcement_categories | Content categories | Parent of announcements | ~5-20 |
+| announcements | IT news and announcements | Links to users, categories | ~50-500 |
+| assets | IT asset inventory | Linked from tickets | ~100-1000 |
+| workflow_rules | Automation rules | Parent of executions | ~10-50 |
+| workflow_executions | Workflow run history | Child of workflow_rules | ~1000-10000 |
+| audit_logs | Security and activity logs | Links to users | ~10000-100000 |
+| external_service_status | API status cache | Independent | ~5-20 |
+
+---
+
+## Database Statistics and Capacity Planning
+
+### Current Schema Metrics
+- **Total Tables:** 11
+- **Total Columns:** ~90
+- **Total Indexes:** 30+
+- **Total Foreign Keys:** 12
+- **Total Check Constraints:** 8
+- **Total Triggers:** 6
+
+### Storage Estimates (1 Year Operation)
+- **users:** ~50 KB
+- **tickets:** ~5-10 MB
+- **ticket_history:** ~20-30 MB
+- **ticket_comments:** ~10-15 MB
+- **announcements:** ~5-10 MB
+- **assets:** ~100 KB
+- **workflow_rules:** ~50 KB
+- **workflow_executions:** ~5-10 MB
+- **audit_logs:** ~50-100 MB (largest table)
+- **external_service_status:** ~10 KB
+
+**Total Estimated Storage:** ~100-175 MB per year (excluding attachments/images)
+
+### Scaling Considerations
+- Partition audit_logs by month after 1M rows
+- Archive old workflow_executions quarterly
+- Index maintenance recommended quarterly
+- Vacuum and analyze monthly
+
+---
+
+## Common Queries Reference
+
+### User Management
+```sql
+-- Get all active users by role
+SELECT id, email, first_name, last_name, role, created_at
+FROM users
+WHERE is_active = true
+ORDER BY role, last_name;
+
+-- Find user by email
+SELECT id, email, role, is_active
+FROM users
+WHERE email = $1;
+```
+
+### Ticket Management
+```sql
+-- Get tickets by status with creator info
+SELECT t.id, t.title, t.status, t.priority, t.created_at,
+       u.first_name || ' ' || u.last_name AS creator_name
+FROM tickets t
+JOIN users u ON t.creator_id = u.id
+WHERE t.status = $1
+ORDER BY t.created_at DESC;
+
+-- Get ticket with full history
+SELECT t.*, 
+       json_agg(json_build_object(
+         'action', th.action,
+         'user', u.first_name || ' ' || u.last_name,
+         'created_at', th.created_at
+       ) ORDER BY th.created_at) AS history
+FROM tickets t
+LEFT JOIN ticket_history th ON t.id = th.ticket_id
+LEFT JOIN users u ON th.user_id = u.id
+WHERE t.id = $1
+GROUP BY t.id;
+```
+
+### Announcement Management
+```sql
+-- Get published announcements with category
+SELECT a.id, a.title, a.published_at, a.image_url,
+       ac.name AS category_name, ac.color AS category_color,
+       u.first_name || ' ' || u.last_name AS author_name
+FROM announcements a
+JOIN users u ON a.author_id = u.id
+LEFT JOIN announcement_categories ac ON a.category_id = ac.id
+WHERE a.is_published = true
+  AND a.deleted_at IS NULL
+ORDER BY a.published_at DESC;
+```
+
+### Asset Management
+```sql
+-- Get assets with linked ticket count
+SELECT a.id, a.name, a.type, a.status, a.location,
+       COUNT(t.id) AS ticket_count
+FROM assets a
+LEFT JOIN tickets t ON a.id = t.asset_id
+WHERE a.status = 'Active'
+GROUP BY a.id
+ORDER BY ticket_count DESC;
+```
+
+### Workflow Management
+```sql
+-- Get workflow execution summary
+SELECT wr.id, wr.name, wr.trigger_type, wr.is_enabled,
+       COUNT(we.id) AS total_executions,
+       SUM(CASE WHEN we.status = 'success' THEN 1 ELSE 0 END) AS successful,
+       SUM(CASE WHEN we.status = 'failure' THEN 1 ELSE 0 END) AS failed
+FROM workflow_rules wr
+LEFT JOIN workflow_executions we ON wr.id = we.workflow_rule_id
+GROUP BY wr.id
+ORDER BY wr.created_at DESC;
+```
+
+### Audit Logging
+```sql
+-- Get recent activity for a user
+SELECT al.action_type, al.resource_type, al.created_at,
+       al.details, al.ip_address
+FROM audit_logs al
+WHERE al.user_id = $1
+ORDER BY al.created_at DESC
+LIMIT 50;
+
+-- Get security-relevant events
+SELECT al.created_at, al.action_type, 
+       u.email AS user_email, al.ip_address
+FROM audit_logs al
+LEFT JOIN users u ON al.user_id = u.id
+WHERE al.action_type IN ('login_failed', 'user_role_changed', 'user_deactivated')
+ORDER BY al.created_at DESC;
+```
+
+---
+
+## Database Maintenance Tasks
+
+### Daily
+- ✅ Automated by Supabase: Backups
+- ✅ Automated by Supabase: Health monitoring
+
+### Weekly
+- Review slow query logs in Supabase Dashboard
+- Check workflow execution failures
+- Monitor audit log growth
+
+### Monthly
+- Review and archive old workflow_executions (optional)
+- Analyze table statistics
+- Review index usage
+
+### Quarterly
+- Review and optimize indexes based on actual query patterns
+- Consider partitioning audit_logs if > 1M rows
+- Review and archive old tickets (status = 'Zatvorena')
+
+---
+
+## Troubleshooting Guide
+
+### Issue: Slow Ticket Queries
+**Solution:** Check indexes on tickets table
+```sql
+-- Verify indexes exist
+SELECT indexname, indexdef 
+FROM pg_indexes 
+WHERE tablename = 'tickets';
+```
+
+### Issue: Workflow Executions Not Recording
+**Solution:** Check foreign key constraint
+```sql
+-- Verify workflow_rule exists
+SELECT id, name, is_enabled 
+FROM workflow_rules 
+WHERE id = $1;
+```
+
+### Issue: Audit Logs Growing Too Fast
+**Solution:** Implement retention policy
+```sql
+-- Archive logs older than 90 days
+DELETE FROM audit_logs 
+WHERE created_at < NOW() - INTERVAL '90 days';
+```
+
+### Issue: Connection Pool Exhaustion
+**Solution:** Check active connections in Supabase Dashboard
+- Review backend connection handling
+- Ensure proper connection closing
+- Consider increasing pool size in Supabase settings
+
+---
+
+**Document Version:** 1.1  
+**Last Updated:** January 2024  
+**Status:** ✅ Production Ready  
+**Compliance:** Requirements 18.2, 18.7 ✅

@@ -83,6 +83,13 @@ export const assetSchema = z.object({
     .max(2000, 'Bilješke mogu imati najviše 2000 znakova')
     .optional()
     .nullable()
+    .or(z.literal('')),
+  
+  assignedTo: z
+    .string()
+    .uuid('Nevažeći ID korisnika')
+    .optional()
+    .nullable()
     .or(z.literal(''))
 });
 

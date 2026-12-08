@@ -12,16 +12,19 @@ import Textarea from '../common/Textarea';
 import Select from '../common/Select';
 import Button from '../common/Button';
 import { ticketSchema } from '../../schemas/ticketSchemas';
-import { getUsersByRole } from '../../services/userService';
-import { useAuth } from '../../context/AuthContext';
+import { getAssignableUsers } from '../../services/userService';
+import { useAuth } from '../../hooks/useAuth';
+import apiClient from '../../services/api';
 
 const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) => {
   const { user } = useAuth();
   const [technicians, setTechnicians] = useState([]);
   const [loadingTechnicians, setLoadingTechnicians] = useState(false);
+  const [assets, setAssets] = useState([]);
+  const [loadingAssets, setLoadingAssets] = useState(false);
 
   const isEditing = !!ticket;
-  const canAssign = user?.role === 'Administrator' || user?.role === 'Tehničar';
+  const canAssign = user?.role === 'Administrator'; // Only Administrator can assign tickets
 
   const {
     register,
@@ -34,7 +37,8 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
       title: ticket?.title || '',
       description: ticket?.description || '',
       priority: ticket?.priority || 'Srednja',
-      assigneeId: ticket?.assigneeId || ''
+      assigneeId: ticket?.assigneeId || '',
+      assetId: ticket?.assetId || ''
     }
   });
 
@@ -43,25 +47,58 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
     if (canAssign) {
       loadTechnicians();
     }
+    loadUserAssets();
   }, [canAssign]);
+
+  const loadUserAssets = async () => {
+    try {
+      setLoadingAssets(true);
+      // For regular users, load their assigned assets
+      // For IT staff, they can reference any asset
+      const endpoint = user?.role === 'Registrirani_Korisnik' 
+        ? '/assets/my-assets' 
+        : '/assets';
+      
+      const response = await apiClient.get(endpoint, {
+        params: { limit: 100, status: 'Active' }
+      });
+      
+      const data = response.data?.data || response.data;
+      const assetsList = data.assets || [];
+      setAssets(assetsList);
+    } catch (error) {
+      console.error('Failed to load assets:', error);
+      setAssets([]);
+    } finally {
+      setLoadingAssets(false);
+    }
+  };
 
   const loadTechnicians = async () => {
     try {
       setLoadingTechnicians(true);
-      const data = await getUsersByRole('Tehničar');
-      setTechnicians(data);
+      const response = await getAssignableUsers(100);
+      // Extract users from response format: {success: true, data: {users: [], total: X}}
+      const usersList = response.data?.users || response.users || [];
+      // Filter for Tehničar and Administrator roles
+      const techList = usersList.filter(u => 
+        u.role === 'Tehničar' || u.role === 'Administrator'
+      );
+      setTechnicians(techList);
     } catch (error) {
       console.error('Failed to load technicians:', error);
+      setTechnicians([]);
     } finally {
       setLoadingTechnicians(false);
     }
   };
 
   const handleFormSubmit = (data) => {
-    // Convert assigneeId to number or null
+    // Send assigneeId and assetId as string (UUID) or null
     const formData = {
       ...data,
-      assigneeId: data.assigneeId ? Number(data.assigneeId) : null
+      assigneeId: data.assigneeId || null,
+      assetId: data.assetId || null
     };
     onSubmit(formData);
   };
@@ -78,6 +115,14 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
     ...technicians.map(tech => ({
       value: tech.id,
       label: `${tech.firstName} ${tech.lastName}`
+    }))
+  ];
+
+  const assetOptions = [
+    { value: '', label: '-- Nije povezano s imovinom --' },
+    ...assets.map(asset => ({
+      value: asset.id,
+      label: `${asset.name}${asset.serial_number ? ` (SN: ${asset.serial_number})` : ''}`
     }))
   ];
 
@@ -113,6 +158,23 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
         error={errors.priority?.message}
         {...register('priority')}
       />
+
+      {/* Asset Selection */}
+      <div>
+        <Select
+          label="Povezana imovina"
+          name="assetId"
+          options={assetOptions}
+          disabled={loadingAssets}
+          error={errors.assetId?.message}
+          {...register('assetId')}
+        />
+        <p className="text-sm text-gray-400 mt-1">
+          {user?.role === 'Registrirani_Korisnik'
+            ? 'Odaberite opremu koja vam je dodijeljena i na koju se odnosi ovaj tiket'
+            : 'Odaberite opremu na koju se odnosi ovaj tiket (opcionalno)'}
+        </p>
+      </div>
 
       {/* Assignee (only for Tehničar and Administrator) */}
       {canAssign && (

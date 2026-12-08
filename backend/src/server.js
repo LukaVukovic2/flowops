@@ -6,6 +6,8 @@
 import app from './app.js';
 import { testConnection } from './config/database.js';
 import logger from './utils/logger.js';
+import workflowEngine from './workflow-engine/engine.js';
+import { externalServicePoller } from './services/externalServicePoller.js';
 
 const PORT = process.env.PORT || 3000;
 
@@ -25,6 +27,14 @@ async function startServer() {
         process.exit(1);
       }
     }
+    
+    // Initialize workflow engine
+    logger.info('Initializing workflow engine...');
+    await workflowEngine.initialize();
+    
+    // Start external service poller
+    logger.info('Starting external service poller...');
+    externalServicePoller.start();
     
     // Start Express server
     app.listen(PORT, () => {
@@ -54,12 +64,16 @@ process.on('unhandledRejection', (reason, promise) => {
 // Handle SIGTERM
 process.on('SIGTERM', () => {
   logger.info('SIGTERM received. Shutting down gracefully...');
+  externalServicePoller.stop();
+  workflowEngine.shutdown();
   process.exit(0);
 });
 
 // Handle SIGINT (Ctrl+C)
 process.on('SIGINT', () => {
   logger.info('SIGINT received. Shutting down gracefully...');
+  externalServicePoller.stop();
+  workflowEngine.shutdown();
   process.exit(0);
 });
 

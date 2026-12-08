@@ -1,16 +1,17 @@
 /**
  * RecentAnnouncementsWidget Component
  * Displays 5 most recent published announcements on dashboard
- * Requirements: 6.3, 12.2
+ * Optimized with React.memo for performance
+ * Requirements: 6.3, 12.2, 36.1
  */
 
-import React from 'react';
+import React, { memo } from 'react';
 import { Megaphone, Calendar, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDateTime } from '../../utils/dateFormatter.js';
 import CategoryBadge from '../announcements/CategoryBadge.jsx';
 
-const RecentAnnouncementsWidget = ({ announcements, loading }) => {
+const RecentAnnouncementsWidget = memo(({ announcements, loading }) => {
   if (loading) {
     return (
       <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
@@ -115,6 +116,8 @@ const RecentAnnouncementsWidget = ({ announcements, loading }) => {
       )}
     </div>
   );
-};
+});
+
+RecentAnnouncementsWidget.displayName = 'RecentAnnouncementsWidget';
 
 export default RecentAnnouncementsWidget;

@@ -1,12 +1,14 @@
 /**
  * Button Component
- * Reusable button with variants
- * Requirements: 12.6, 15.2, 14.9
+ * Reusable button with variants and responsive design
+ * Touch-friendly with minimum 44px tap target size
+ * Optimized with React.memo for performance
+ * Requirements: 12.6, 15.2, 14.9, 13.6, 36.1
  */
 
-import React from 'react';
+import React, { memo } from 'react';
 
-const Button = ({
+const Button = memo(({
   children,
   variant = 'primary',
   size = 'medium',
@@ -15,25 +17,29 @@ const Button = ({
   type = 'button',
   onClick,
   className = '',
+  fullWidth = false,
   ...props
 }) => {
-  const baseClasses = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  const baseClasses = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed touch-target';
 
   const variantClasses = {
-    primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
-    secondary: 'bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500',
-    outline: 'border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-500',
-    danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
-    success: 'bg-green-600 text-white hover:bg-green-700 focus:ring-green-500',
+    primary: 'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 focus:ring-primary-500',
+    secondary: 'bg-neutral-600 text-white hover:bg-neutral-700 active:bg-neutral-800 focus:ring-neutral-500',
+    outline: 'border border-neutral-600 text-neutral-50 bg-transparent hover:bg-neutral-800 active:bg-neutral-700 focus:ring-neutral-500',
+    danger: 'bg-error text-white hover:bg-red-700 active:bg-red-800 focus:ring-error',
+    success: 'bg-success text-white hover:bg-green-700 active:bg-green-800 focus:ring-success',
+    warning: 'bg-yellow-600 text-white hover:bg-yellow-700 active:bg-yellow-800 focus:ring-yellow-500',
   };
 
   const sizeClasses = {
-    small: 'px-3 py-1.5 text-sm',
-    medium: 'px-4 py-2 text-base',
-    large: 'px-6 py-3 text-lg',
+    small: 'px-3 py-2 text-sm min-h-[40px]',
+    medium: 'px-4 py-3 text-base min-h-[44px]',
+    large: 'px-6 py-4 text-lg min-h-[48px]',
   };
 
-  const classes = `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
+  const widthClass = fullWidth ? 'w-full' : '';
+
+  const classes = `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${widthClass} ${className}`;
 
   return (
     <button
@@ -45,7 +51,7 @@ const Button = ({
     >
       {loading && (
         <svg
-          className="animate-spin -ml-1 mr-2 h-4 w-4"
+          className="animate-spin -ml-1 mr-2 h-5 w-5"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
@@ -68,6 +74,8 @@ const Button = ({
       {children}
     </button>
   );
-};
+});
+
+Button.displayName = 'Button';
 
 export default Button;

@@ -28,7 +28,8 @@ export const getAnnouncements = async (filters = {}) => {
  */
 export const getAnnouncementById = async (id) => {
   const response = await apiClient.get(`/announcements/${id}`);
-  return response.data;
+  // Backend returns { success: true, data: announcement }
+  return response.data.data || response.data;
 };
 
 /**
@@ -38,7 +39,8 @@ export const getAnnouncementById = async (id) => {
  */
 export const createAnnouncement = async (announcementData) => {
   const response = await apiClient.post('/announcements', announcementData);
-  return response.data;
+  // Backend returns { success: true, data: announcement }
+  return response.data.data || response.data;
 };
 
 /**
@@ -49,7 +51,8 @@ export const createAnnouncement = async (announcementData) => {
  */
 export const updateAnnouncement = async (id, announcementData) => {
   const response = await apiClient.put(`/announcements/${id}`, announcementData);
-  return response.data;
+  // Backend returns { success: true, data: announcement }
+  return response.data.data || response.data;
 };
 
 /**
@@ -60,7 +63,8 @@ export const updateAnnouncement = async (id, announcementData) => {
  */
 export const publishAnnouncement = async (id, isPublished) => {
   const response = await apiClient.patch(`/announcements/${id}/publish`, { isPublished });
-  return response.data;
+  // Backend returns { success: true, data: announcement }
+  return response.data.data || response.data;
 };
 
 /**
@@ -78,7 +82,8 @@ export const deleteAnnouncement = async (id) => {
  */
 export const getCategories = async () => {
   const response = await apiClient.get('/announcements/categories');
-  return response.data;
+  // Backend returns { success: true, data: categories }
+  return response.data.data || response.data;
 };
 
 /**
@@ -88,7 +93,8 @@ export const getCategories = async () => {
  */
 export const getCategoryById = async (id) => {
   const response = await apiClient.get(`/announcements/categories/${id}`);
-  return response.data;
+  // Backend returns { success: true, data: category }
+  return response.data.data || response.data;
 };
 
 /**
@@ -98,7 +104,8 @@ export const getCategoryById = async (id) => {
  */
 export const createCategory = async (categoryData) => {
   const response = await apiClient.post('/announcements/categories', categoryData);
-  return response.data;
+  // Backend returns { success: true, data: category }
+  return response.data.data || response.data;
 };
 
 /**
@@ -109,7 +116,8 @@ export const createCategory = async (categoryData) => {
  */
 export const updateCategory = async (id, categoryData) => {
   const response = await apiClient.put(`/announcements/categories/${id}`, categoryData);
-  return response.data;
+  // Backend returns { success: true, data: category }
+  return response.data.data || response.data;
 };
 
 /**

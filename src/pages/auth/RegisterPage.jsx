@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UserPlus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from '../../context/TranslationContext';
 import { registerSchema } from '../../schemas/authSchemas';
 import { Button, Input } from '../../components/common';
 
@@ -20,6 +21,7 @@ import { Button, Input } from '../../components/common';
 const RegisterPage = () => {
   const navigate = useNavigate();
   const { register: registerUser, isAuthenticated, isLoading: authLoading, error: authError, clearError } = useAuth();
+  const { t } = useTranslation();
   const [serverError, setServerError] = useState(null);
 
   const {
@@ -66,7 +68,7 @@ const RegisterPage = () => {
       // Navigation happens automatically via useEffect when isAuthenticated changes
     } catch (error) {
       // Error is already set in AuthContext, but we can display it locally too
-      const errorMessage = error.response?.data?.message || 'Greška pri registraciji. Pokušajte ponovno.';
+      const errorMessage = error.response?.data?.message || t('auth.registerError');
       setServerError(errorMessage);
     }
   };
@@ -85,10 +87,10 @@ const RegisterPage = () => {
             </div>
           </div>
           <h1 className="mt-4 text-3xl font-bold text-white">
-            Registracija
+            {t('auth.register')}
           </h1>
           <p className="mt-2 text-gray-400">
-            Stvorite novi račun na FlowOps platformi
+            {t('auth.welcomeMessage')}
           </p>
         </div>
 
@@ -104,10 +106,10 @@ const RegisterPage = () => {
 
             {/* First name field */}
             <Input
-              label="Ime"
+              label={t('auth.firstName')}
               name="firstName"
               type="text"
-              placeholder="Vaše ime"
+              placeholder={t('auth.firstNamePlaceholder')}
               required
               error={errors.firstName?.message}
               disabled={isLoading}
@@ -116,10 +118,10 @@ const RegisterPage = () => {
 
             {/* Last name field */}
             <Input
-              label="Prezime"
+              label={t('auth.lastName')}
               name="lastName"
               type="text"
-              placeholder="Vaše prezime"
+              placeholder={t('auth.lastNamePlaceholder')}
               required
               error={errors.lastName?.message}
               disabled={isLoading}
@@ -128,10 +130,10 @@ const RegisterPage = () => {
 
             {/* Email field */}
             <Input
-              label="Email adresa"
+              label={t('auth.email')}
               name="email"
               type="email"
-              placeholder="ime@primjer.com"
+              placeholder={t('auth.emailPlaceholder')}
               required
               error={errors.email?.message}
               disabled={isLoading}
@@ -140,10 +142,10 @@ const RegisterPage = () => {
 
             {/* Password field */}
             <Input
-              label="Lozinka"
+              label={t('auth.password')}
               name="password"
               type="password"
-              placeholder="Unesite lozinku"
+              placeholder={t('auth.passwordPlaceholder')}
               required
               error={errors.password?.message}
               disabled={isLoading}
@@ -152,10 +154,10 @@ const RegisterPage = () => {
 
             {/* Confirm password field */}
             <Input
-              label="Potvrda lozinke"
+              label={t('auth.confirmPassword')}
               name="confirmPassword"
               type="password"
-              placeholder="Potvrdite lozinku"
+              placeholder={t('auth.confirmPasswordPlaceholder')}
               required
               error={errors.confirmPassword?.message}
               disabled={isLoading}
@@ -164,12 +166,12 @@ const RegisterPage = () => {
 
             {/* Password requirements */}
             <div className="bg-gray-900 border border-gray-700 rounded-lg p-3">
-              <p className="text-xs text-gray-400 mb-1 font-medium">Zahtjevi za lozinku:</p>
+              <p className="text-xs text-gray-400 mb-1 font-medium">{t('auth.passwordRequirementsTitle')}</p>
               <ul className="text-xs text-gray-500 space-y-1 list-disc list-inside">
-                <li>Najmanje 8 znakova</li>
-                <li>Jedno malo slovo (a-z)</li>
-                <li>Jedno veliko slovo (A-Z)</li>
-                <li>Jedan broj (0-9)</li>
+                <li>{t('auth.passwordRequirement1')}</li>
+                <li>{t('auth.passwordRequirement2')}</li>
+                <li>{t('auth.passwordRequirement3')}</li>
+                <li>{t('auth.passwordRequirement4')}</li>
               </ul>
             </div>
 
@@ -181,19 +183,19 @@ const RegisterPage = () => {
               disabled={isLoading}
               loading={isLoading}
             >
-              {isLoading ? 'Registracija u tijeku...' : 'Registriraj se'}
+              {isLoading ? t('auth.registering') : t('auth.registerButton')}
             </Button>
           </form>
 
           {/* Login link */}
           <div className="mt-6 text-center">
             <p className="text-gray-400 text-sm">
-              Već imate račun?{' '}
+              {t('auth.haveAccount')}{' '}
               <Link
                 to="/login"
                 className="text-blue-400 hover:text-blue-300 font-medium transition-colors"
               >
-                Prijavite se
+                {t('auth.signInLink')}
               </Link>
             </p>
           </div>
@@ -201,7 +203,7 @@ const RegisterPage = () => {
 
         {/* Footer */}
         <p className="text-center text-gray-500 text-sm">
-          &copy; 2024 FlowOps. Sva prava pridržana.
+          &copy; 2026 FlowOps. {t('auth.copyright')}
         </p>
       </div>
     </div>

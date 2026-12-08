@@ -15,7 +15,7 @@ import TicketForm from './TicketForm';
 import TicketHistory from './TicketHistory';
 import TicketComments from './TicketComments';
 import { formatDateTime } from '../../utils/dateFormatter';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import {
   getTicketById,
   updateTicket,
@@ -182,25 +182,25 @@ const TicketDetail = ({ ticketId, onClose, onUpdate, onDelete }) => {
 
         {/* Metadata */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-400">
-          {ticket.creator && (
-            <div className="flex items-center gap-2">
-              <User size={16} />
-              <span>
-                <strong className="text-gray-300">Kreirao:</strong>{' '}
-                {ticket.creator.firstName} {ticket.creator.lastName}
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            <User size={16} />
+            <span>
+              <strong className="text-gray-300">Kreirao:</strong>{' '}
+              {ticket.creator 
+                ? `${ticket.creator.firstName} ${ticket.creator.lastName}`
+                : 'Nepoznato'}
+            </span>
+          </div>
 
-          {ticket.assignee && (
-            <div className="flex items-center gap-2">
-              <User size={16} />
-              <span>
-                <strong className="text-gray-300">Dodijeljen:</strong>{' '}
-                {ticket.assignee.firstName} {ticket.assignee.lastName}
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            <User size={16} />
+            <span>
+              <strong className="text-gray-300">Dodijeljen:</strong>{' '}
+              {ticket.assignee
+                ? `${ticket.assignee.firstName} ${ticket.assignee.lastName}`
+                : <span className="text-gray-500 italic">Nije dodijeljen</span>}
+            </span>
+          </div>
 
           <div className="flex items-center gap-2">
             <Clock size={16} />

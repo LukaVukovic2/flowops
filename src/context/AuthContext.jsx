@@ -28,23 +28,55 @@ export const AuthProvider = ({ children }) => {
         const token = authService.getToken();
         const storedUser = authService.getUser();
 
+        console.log('[AuthContext] Initializing auth...', {
+          hasToken: !!token,
+          hasStoredUser: !!storedUser,
+          tokenLength: token?.length,
+          storedUserEmail: storedUser?.email
+        });
+
         if (token && storedUser) {
           // Verify token is still valid by fetching current user
           try {
+            console.log('[AuthContext] Validating token with /auth/me...');
             const currentUser = await authService.getCurrentUser();
+            console.log('[AuthContext] ✅ Token valid, user authenticated:', currentUser.email);
             setUser(currentUser);
             setIsAuthenticated(true);
           } catch (error) {
-            // Token is invalid or expired
-            console.warn('Token validation failed:', error);
-            await logout();
+            // Token validation failed
+            console.error('[AuthContext] ❌ Token validation failed:', {
+              status: error.response?.status,
+              statusText: error.response?.statusText,
+              data: error.response?.data,
+              message: error.message
+            });
+            
+            // Only clear tokens if it's an authentication error (401, 403)
+            // Don't clear on 500 errors (server errors) - those are temporary
+            if (error.response?.status === 401 || error.response?.status === 403) {
+              console.log('[AuthContext] Authentication error - clearing tokens');
+              localStorage.removeItem('authToken');
+              localStorage.removeItem('user');
+              setUser(null);
+              setIsAuthenticated(false);
+            } else {
+              // For other errors (like 500), keep the tokens and try to use them
+              // User might still be authenticated, just server is having issues
+              console.log('[AuthContext] Server error - keeping tokens, using stored user data');
+              setUser(storedUser);
+              setIsAuthenticated(true);
+            }
           }
+        } else {
+          console.log('[AuthContext] No token or user found in localStorage');
         }
       } catch (error) {
-        console.error('Auth initialization error:', error);
+        console.error('[AuthContext] Auth initialization error:', error);
         setError('Greška pri inicijalizaciji autentifikacije');
       } finally {
         setIsLoading(false);
+        console.log('[AuthContext] Auth initialization complete');
       }
     };
 
@@ -107,18 +139,29 @@ export const AuthProvider = ({ children }) => {
       setIsLoading(true);
       setError(null);
 
+      console.log('[AuthContext] Registering user...');
       const { user: newUser, token } = await authService.register(userData);
+
+      console.log('[AuthContext] Registration successful, storing token and user...', {
+        email: newUser.email,
+        hasToken: !!token
+      });
 
       // Store token and user in localStorage
       authService.setToken(token);
       authService.setUser(newUser);
 
+      console.log('[AuthContext] Token and user stored in localStorage');
+
       // Update state
       setUser(newUser);
       setIsAuthenticated(true);
 
+      console.log('[AuthContext] State updated, user authenticated');
+
       return newUser;
     } catch (error) {
+      console.error('[AuthContext] Registration failed:', error);
       const errorMessage = error.response?.data?.message || 'Greška pri registraciji';
       setError(errorMessage);
       throw error;

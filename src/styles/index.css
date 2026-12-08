@@ -109,6 +109,15 @@
     @apply bg-neutral-900 text-neutral-50 font-sans antialiased;
     font-size: var(--text-base);
     line-height: var(--leading-normal);
+    /* Prevent horizontal scrolling */
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  /* Prevent horizontal scrolling on all elements */
+  html {
+    overflow-x: hidden;
+    width: 100%;
   }
 
   h1 {
@@ -142,6 +151,17 @@
   /* Button Styles */
   .btn {
     @apply inline-flex items-center justify-center px-4 py-2 text-base font-medium rounded-lg border-none cursor-pointer transition-all duration-200;
+    /* Touch-friendly minimum size */
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  @media (max-width: 767px) {
+    .btn {
+      @apply w-full;
+      /* Prevent zoom on iOS */
+      font-size: 16px;
+    }
   }
 
   .btn-primary {
@@ -177,8 +197,21 @@
     @apply bg-neutral-800 border border-neutral-700 rounded-lg p-6 shadow;
   }
 
+  @media (max-width: 767px) {
+    .card {
+      @apply p-4 rounded-md;
+    }
+  }
+
   .card-hover {
     @apply transition-all duration-200 hover:shadow-md hover:border-primary-500;
+  }
+
+  @media (max-width: 767px) {
+    .card-hover {
+      /* Remove hover effects on mobile for better touch interaction */
+      @apply active:shadow-md active:border-primary-500;
+    }
   }
 
   /* Input Styles */
@@ -186,6 +219,16 @@
     @apply w-full px-4 py-3 bg-neutral-700 border border-neutral-600 rounded-lg text-neutral-50 text-base transition-all duration-200;
     @apply focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10;
     @apply placeholder:text-neutral-400;
+    /* Touch-friendly on mobile */
+    min-height: 44px;
+  }
+
+  @media (max-width: 767px) {
+    .input {
+      @apply text-base;
+      /* Prevent zoom on iOS */
+      font-size: 16px;
+    }
   }
 
   .input-error {
@@ -294,6 +337,138 @@
 
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     @apply bg-neutral-500;
+  }
+
+  /* Responsive Layout Utilities */
+  
+  /* Mobile-first responsive containers */
+  .container-responsive {
+    @apply w-full px-4;
+  }
+
+  @media (min-width: 768px) {
+    .container-responsive {
+      @apply px-6;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    .container-responsive {
+      @apply px-8 max-w-screen-2xl mx-auto;
+    }
+  }
+
+  /* Touch-friendly interactive elements */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  /* Mobile form layout */
+  .form-mobile {
+    @apply flex flex-col gap-4;
+  }
+
+  @media (min-width: 768px) {
+    .form-mobile {
+      @apply gap-6;
+    }
+  }
+
+  /* Mobile stacked layout */
+  .stack-mobile {
+    @apply flex flex-col gap-4;
+  }
+
+  @media (min-width: 768px) {
+    .stack-mobile {
+      @apply flex-row;
+    }
+  }
+
+  /* Responsive text sizes */
+  .text-responsive-sm {
+    @apply text-sm;
+  }
+
+  @media (min-width: 768px) {
+    .text-responsive-sm {
+      @apply text-base;
+    }
+  }
+
+  .text-responsive-base {
+    @apply text-base;
+  }
+
+  @media (min-width: 768px) {
+    .text-responsive-base {
+      @apply text-lg;
+    }
+  }
+
+  .text-responsive-lg {
+    @apply text-lg;
+  }
+
+  @media (min-width: 768px) {
+    .text-responsive-lg {
+      @apply text-xl;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    .text-responsive-lg {
+      @apply text-2xl;
+    }
+  }
+
+  /* Responsive grid layouts */
+  .grid-responsive-2 {
+    @apply grid grid-cols-1 gap-4;
+  }
+
+  @media (min-width: 768px) {
+    .grid-responsive-2 {
+      @apply grid-cols-2 gap-6;
+    }
+  }
+
+  .grid-responsive-3 {
+    @apply grid grid-cols-1 gap-4;
+  }
+
+  @media (min-width: 768px) {
+    .grid-responsive-3 {
+      @apply grid-cols-2 gap-6;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    .grid-responsive-3 {
+      @apply grid-cols-3;
+    }
+  }
+
+  /* Hide on mobile */
+  .hide-mobile {
+    @apply hidden;
+  }
+
+  @media (min-width: 768px) {
+    .hide-mobile {
+      @apply block;
+    }
+  }
+
+  /* Show only on mobile */
+  .show-mobile {
+    @apply block;
+  }
+
+  @media (min-width: 768px) {
+    .show-mobile {
+      @apply hidden;
+    }
   }
 }
 

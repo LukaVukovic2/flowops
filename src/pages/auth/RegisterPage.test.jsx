@@ -9,6 +9,7 @@ import { BrowserRouter } from 'react-router-dom';
 import '@testing-library/jest-dom';
 import RegisterPage from './RegisterPage';
 import { AuthContext } from '../../context/AuthContext';
+import { TranslationProvider } from '../../context/TranslationContext';
 
 // Mock useNavigate
 const mockNavigate = vi.fn();
@@ -36,7 +37,9 @@ describe('RegisterPage', () => {
     return render(
       <BrowserRouter>
         <AuthContext.Provider value={authContextValue}>
-          <RegisterPage />
+          <TranslationProvider>
+            <RegisterPage />
+          </TranslationProvider>
         </AuthContext.Provider>
       </BrowserRouter>
     );
@@ -49,27 +52,25 @@ describe('RegisterPage', () => {
   it('renders registration form with all fields', () => {
     renderRegisterPage();
 
-    expect(screen.getByText('Registracija')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Vaše ime')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Vaše prezime')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /registracija/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/ime/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/prezime/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email adresa/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Unesite lozinku')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Potvrdite lozinku')).toBeInTheDocument();
+    expect(screen.getAllByLabelText(/lozinka/i).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /registriraj se/i })).toBeInTheDocument();
   });
 
   it('displays Croatian labels and text', () => {
     renderRegisterPage();
 
-    expect(screen.getByText('Stvorite novi račun na FlowOps platformi')).toBeInTheDocument();
+    expect(screen.getByText(/prijavite se na flowops platformu/i)).toBeInTheDocument();
     expect(screen.getByText(/već imate račun/i)).toBeInTheDocument();
-    expect(screen.getByText(/prijavite se/i)).toBeInTheDocument();
   });
 
   it('displays password requirements', () => {
     renderRegisterPage();
 
-    expect(screen.getByText('Zahtjevi za lozinku:')).toBeInTheDocument();
+    expect(screen.getByText(/zahtjevi za lozinku/i)).toBeInTheDocument();
     expect(screen.getByText(/najmanje 8 znakova/i)).toBeInTheDocument();
     expect(screen.getByText(/jedno malo slovo/i)).toBeInTheDocument();
     expect(screen.getByText(/jedno veliko slovo/i)).toBeInTheDocument();

@@ -9,6 +9,35 @@ import * as ticketModel from '../models/ticket.model.js';
 import logger from '../utils/logger.js';
 
 /**
+ * GET /api/v1/assets/my-assets
+ * Get assets assigned to the current user
+ * Access: All authenticated users
+ */
+export async function getMyAssets(req, res) {
+  try {
+    const { page, limit } = req.query;
+
+    const filters = {
+      assignedTo: req.user.userId,
+      page: parseInt(page) || 1,
+      limit: parseInt(limit) || 20,
+    };
+
+    const result = await assetModel.getAssets(filters);
+
+    res.json(result);
+  } catch (error) {
+    logger.error('Error fetching user assets:', error);
+    res.status(500).json({
+      error: {
+        code: 'SERVER_ERROR',
+        message: 'Greška pri dohvaćanju vaše opreme',
+      },
+    });
+  }
+}
+
+/**
  * GET /api/v1/assets
  * Get assets with filtering and pagination
  * Requirements: 8.8, 8.9, 17.3
@@ -103,6 +132,7 @@ export async function createAsset(req, res) {
       purchaseDate,
       warrantyExpiry,
       notes,
+      assignedTo,
     } = req.body;
 
     const assetData = {
@@ -116,6 +146,7 @@ export async function createAsset(req, res) {
       purchaseDate,
       warrantyExpiry,
       notes,
+      assignedTo,
     };
 
     const asset = await assetModel.createAsset(assetData);
@@ -179,6 +210,7 @@ export async function updateAsset(req, res) {
     if (updates.purchaseDate !== undefined) modelUpdates.purchase_date = updates.purchaseDate;
     if (updates.warrantyExpiry !== undefined) modelUpdates.warranty_expiry = updates.warrantyExpiry;
     if (updates.notes !== undefined) modelUpdates.notes = updates.notes;
+    if (updates.assignedTo !== undefined) modelUpdates.assigned_to = updates.assignedTo;
 
     const updatedAsset = await assetModel.updateAsset(id, modelUpdates);
 

@@ -1,7 +1,8 @@
 /**
  * Select Component
  * Reusable dropdown select with validation error display
- * Requirements: 12.6, 15.2
+ * Responsive and touch-friendly with 44px minimum height
+ * Requirements: 12.6, 15.2, 13.6, 13.9
  */
 
 import React, { forwardRef } from 'react';
@@ -22,10 +23,10 @@ const Select = forwardRef(({
       {label && (
         <label
           htmlFor={name}
-          className="block text-sm font-medium text-gray-200 mb-1"
+          className="label"
         >
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="text-error ml-1">*</span>}
         </label>
       )}
       <select
@@ -35,20 +36,12 @@ const Select = forwardRef(({
         disabled={disabled}
         aria-invalid={error ? 'true' : 'false'}
         aria-describedby={error ? `${name}-error` : undefined}
-        className={`
-          w-full px-4 py-2 rounded-lg
-          bg-gray-800 border border-gray-700
-          text-gray-100
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-          disabled:opacity-50 disabled:cursor-not-allowed
-          transition-colors
-          ${error ? 'border-red-500 focus:ring-red-500' : ''}
-          ${className}
-        `}
+        className={`select ${error ? 'input-error' : ''} ${className}`}
+        style={{ fontSize: '16px' }} // Prevent zoom on iOS
         {...props}
       >
         {placeholder && (
-          <option value="" className="text-gray-500">
+          <option value="" className="text-neutral-400">
             {placeholder}
           </option>
         )}
@@ -56,7 +49,7 @@ const Select = forwardRef(({
           <option
             key={option.value}
             value={option.value}
-            className="bg-gray-800 text-gray-100"
+            className="bg-neutral-700 text-neutral-50"
           >
             {option.label}
           </option>
@@ -65,7 +58,7 @@ const Select = forwardRef(({
       {error && (
         <p
           id={`${name}-error`}
-          className="mt-1 text-sm text-red-500"
+          className="error-text"
           role="alert"
         >
           {error}

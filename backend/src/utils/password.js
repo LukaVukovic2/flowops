@@ -7,8 +7,9 @@ import bcrypt from 'bcrypt';
 
 /**
  * Number of salt rounds for bcrypt hashing
+ * Requirement 11.5: Hash all passwords with bcrypt SALT_ROUNDS=12
  */
-const SALT_ROUNDS = 10;
+const SALT_ROUNDS = 12;
 
 /**
  * Password complexity requirements

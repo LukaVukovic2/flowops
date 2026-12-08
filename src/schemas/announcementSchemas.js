@@ -20,23 +20,26 @@ export const announcementSchema = z.object({
     .min(1, 'Sadržaj je obavezan')
     .max(10000, 'Sadržaj može imati najviše 10000 znakova'),
   categoryId: z
-    .union([
-      z.string().uuid('Odaberite valjanu kategoriju'),
-      z.literal(''),
-      z.null()
-    ])
+    .string()
     .optional()
-    .nullable()
-    .transform(val => val === '' ? null : val),
+    .refine(
+      (val) => {
+        // Empty string or undefined is allowed (no category selected)
+        if (!val || val === '') return true;
+        // Otherwise must be a valid UUID
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        return uuidRegex.test(val);
+      },
+      { message: 'Odaberite valjanu kategoriju' }
+    )
+    .transform(val => val === '' || !val ? null : val),
   imageUrl: z
-    .union([
-      z.string().url('Unesite valjani URL slike'),
-      z.literal(''),
-      z.null()
-    ])
+    .preprocess(
+      (val) => (val === '' || val === undefined ? null : val),
+      z.string().url('Unesite valjani URL slike').nullable()
+    )
     .optional()
     .nullable()
-    .transform(val => val === '' ? null : val)
     .refine(
       (url) => {
         if (!url) return true; // Allow empty

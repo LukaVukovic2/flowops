@@ -1,13 +1,15 @@
 /**
  * TicketCard component for displaying individual ticket in list view
+ * Optimized with React.memo for performance
+ * Requirements: 2.3, 2.4, 36.1
  */
 
-import React from 'react';
+import React, { memo } from 'react';
 import { Clock, User } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import { formatDateTime } from '../../utils/dateFormatter';
 
-const TicketCard = ({ ticket, onClick }) => {
+const TicketCard = memo(({ ticket, onClick }) => {
   const {
     id,
     title,
@@ -42,20 +44,24 @@ const TicketCard = ({ ticket, onClick }) => {
       {/* Metadata */}
       <div className="space-y-2 text-sm text-gray-400">
         {/* Creator */}
-        {creator && (
-          <div className="flex items-center gap-2">
-            <User size={14} />
-            <span>Kreirao: {creator.firstName} {creator.lastName}</span>
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          <User size={14} />
+          <span>
+            Kreirao: {creator 
+              ? `${creator.firstName} ${creator.lastName}`
+              : 'Nepoznato'}
+          </span>
+        </div>
 
         {/* Assignee */}
-        {assignee && (
-          <div className="flex items-center gap-2">
-            <User size={14} />
-            <span>Dodijeljen: {assignee.firstName} {assignee.lastName}</span>
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          <User size={14} />
+          <span>
+            Dodijeljen: {assignee
+              ? `${assignee.firstName} ${assignee.lastName}`
+              : <span className="text-gray-500 italic">Nije dodijeljen</span>}
+          </span>
+        </div>
 
         {/* Timestamps */}
         <div className="flex items-center gap-2">
@@ -72,6 +78,8 @@ const TicketCard = ({ ticket, onClick }) => {
       </div>
     </div>
   );
-};
+});
+
+TicketCard.displayName = 'TicketCard';
 
 export default TicketCard;

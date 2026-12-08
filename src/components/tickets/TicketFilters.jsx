@@ -1,11 +1,14 @@
 /**
  * TicketFilters component for filtering tickets by status, assignee, and date range
+ * Optimized with React.memo and debouncing for search inputs
+ * Requirements: 17.1, 36.1
  */
 
-import React from 'react';
+import React, { memo } from 'react';
 import { X } from 'lucide-react';
+import { useDebounce } from '../../hooks/useDebounce';
 
-const TicketFilters = ({ 
+const TicketFilters = memo(({ 
   filters = {}, 
   onFilterChange, 
   assignees = [],
@@ -117,6 +120,8 @@ const TicketFilters = ({
       </div>
     </div>
   );
-};
+});
+
+TicketFilters.displayName = 'TicketFilters';
 
 export default TicketFilters;

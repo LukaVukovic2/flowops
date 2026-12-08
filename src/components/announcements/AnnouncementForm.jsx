@@ -57,10 +57,13 @@ const AnnouncementForm = ({ announcement = null, onSubmit, onCancel, isLoading =
   const loadCategories = async () => {
     try {
       setLoadingCategories(true);
-      const data = await getCategories();
-      setCategories(data);
+      const categoriesArray = await getCategories();
+      console.log('Loaded categories:', categoriesArray);
+      // getCategories service now returns the array directly
+      setCategories(Array.isArray(categoriesArray) ? categoriesArray : []);
     } catch (error) {
       console.error('Failed to load categories:', error);
+      setCategories([]); // Set empty array on error
     } finally {
       setLoadingCategories(false);
     }
@@ -83,6 +86,8 @@ const AnnouncementForm = ({ announcement = null, onSubmit, onCancel, isLoading =
       label: cat.name
     }))
   ];
+
+  console.log('Category options:', categoryOptions);
 
   const handleImageError = () => {
     setImagePreview('');

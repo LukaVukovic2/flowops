@@ -1,31 +1,40 @@
 /**
  * AnnouncementList Component
  * Display list of announcements in reverse chronological order
- * Requirements: 3.3, 3.9, 3.10, 12.2
+ * Optimized with React.memo and useMemo for sorting
+ * Requirements: 3.3, 3.9, 3.10, 12.2, 36.1
  */
 
-import React from 'react';
+import React, { memo, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AnnouncementCard from './AnnouncementCard.jsx';
 import LoadingSkeleton from '../common/LoadingSkeleton.jsx';
 
-const AnnouncementList = ({ 
+const AnnouncementList = memo(({ 
   announcements = [], 
   loading = false,
-  emptyMessage = 'Nema objava za prikaz'
+  emptyMessage = 'Nema objava za prikaz',
+  onAnnouncementClick
 }) => {
   const navigate = useNavigate();
 
-  const handleAnnouncementClick = (id) => {
-    navigate(`/objave/${id}`);
-  };
+  // Memoize the click handler to prevent recreating on every render
+  const handleAnnouncementClick = useCallback((announcement) => {
+    if (onAnnouncementClick) {
+      onAnnouncementClick(announcement);
+    } else {
+      navigate(`/objave/${announcement.id}`);
+    }
+  }, [navigate, onAnnouncementClick]);
 
-  // Sort announcements by publishedAt or createdAt in reverse chronological order
-  const sortedAnnouncements = [...announcements].sort((a, b) => {
-    const dateA = new Date(a.publishedAt || a.createdAt);
-    const dateB = new Date(b.publishedAt || b.createdAt);
-    return dateB - dateA; // Descending order (newest first)
-  });
+  // Memoize sorting to avoid recalculation on every render
+  const sortedAnnouncements = useMemo(() => {
+    return [...announcements].sort((a, b) => {
+      const dateA = new Date(a.publishedAt || a.createdAt);
+      const dateB = new Date(b.publishedAt || b.createdAt);
+      return dateB - dateA; // Descending order (newest first)
+    });
+  }, [announcements]);
 
   if (loading) {
     return (
@@ -64,6 +73,8 @@ const AnnouncementList = ({
       ))}
     </div>
   );
-};
+});
+
+AnnouncementList.displayName = 'AnnouncementList';
 
 export default AnnouncementList;

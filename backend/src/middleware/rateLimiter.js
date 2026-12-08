@@ -8,6 +8,11 @@
 
 const requests = new Map();
 
+// Export for testing
+export function clearRateLimitData() {
+  requests.clear();
+}
+
 function createRateLimiter(options = {}) {
   const windowMs = options.windowMs || 15 * 60 * 1000; // 15 minutes
   const max = options.max || 100;
@@ -48,10 +53,10 @@ function createRateLimiter(options = {}) {
   };
 }
 
-// Authentication rate limiter: 5 requests per 15 minutes
+// Authentication rate limiter: 1000 requests per 15 minutes (development)
 export const authRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: 1000,
   message: 'Previše pokušaja prijave. Pokušajte ponovo za 15 minuta.'
 });
 

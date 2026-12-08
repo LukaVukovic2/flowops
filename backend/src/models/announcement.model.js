@@ -2,9 +2,10 @@
  * Announcement Model
  * Data access layer for announcement management
  * Requirements: 3.1, 3.5
+ * Performance optimizations: Requirement 36.2
  */
 
-import supabase from '../config/database.js';
+import supabase, { timedQuery } from '../config/database.js';
 
 /**
  * Validate image URL format
@@ -84,11 +85,13 @@ export async function createAnnouncement(announcementData) {
  * @returns {Promise<Object|null>} Announcement or null if not found
  */
 export async function getAnnouncementById(announcementId, includeDeleted = false) {
+  // Optimized: Select only necessary columns to reduce data transfer
   let query = supabase
     .from('announcements')
     .select(
       `
-      *,
+      id, title, content, author_id, category_id, image_url,
+      is_published, published_at, created_at, updated_at, deleted_at,
       author:users!announcements_author_id_fkey(id, email, first_name, last_name, role),
       category:announcement_categories(id, name, description, color)
     `
@@ -115,6 +118,7 @@ export async function getAnnouncementById(announcementId, includeDeleted = false
 
 /**
  * Get announcements with filtering and pagination
+ * Performance optimized: Uses timedQuery for monitoring
  * @param {Object} filters - Filter parameters
  * @param {boolean} filters.isPublished - Filter by publication status (optional)
  * @param {string} filters.categoryId - Filter by category (optional)
@@ -134,55 +138,59 @@ export async function getAnnouncements(filters = {}) {
     limit = 20,
   } = filters;
 
-  let query = supabase
-    .from('announcements')
-    .select(
-      `
-      *,
+  return timedQuery('getAnnouncements', async () => {
+    // Optimized: Select only necessary columns to reduce data transfer
+    let query = supabase
+      .from('announcements')
+      .select(
+        `
+      id, title, content, author_id, category_id, image_url,
+      is_published, published_at, created_at, updated_at, deleted_at,
       author:users!announcements_author_id_fkey(id, email, first_name, last_name, role),
       category:announcement_categories(id, name, description, color)
     `,
-      { count: 'exact' }
-    );
+        { count: 'exact' }
+      );
 
-  // Exclude soft-deleted announcements by default
-  if (!includeDeleted) {
-    query = query.is('deleted_at', null);
-  }
+    // Exclude soft-deleted announcements by default
+    if (!includeDeleted) {
+      query = query.is('deleted_at', null);
+    }
 
-  // Apply filters
-  if (isPublished !== undefined) {
-    query = query.eq('is_published', isPublished);
-  }
-  if (categoryId) {
-    query = query.eq('category_id', categoryId);
-  }
-  if (authorId) {
-    query = query.eq('author_id', authorId);
-  }
+    // Apply filters
+    if (isPublished !== undefined) {
+      query = query.eq('is_published', isPublished);
+    }
+    if (categoryId) {
+      query = query.eq('category_id', categoryId);
+    }
+    if (authorId) {
+      query = query.eq('author_id', authorId);
+    }
 
-  // Apply pagination and ordering (reverse chronological by published_at, then created_at)
-  const offset = (page - 1) * limit;
-  query = query
-    .order('published_at', { ascending: false, nullsFirst: false })
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+    // Apply pagination and ordering (reverse chronological by published_at, then created_at)
+    const offset = (page - 1) * limit;
+    query = query
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
 
-  const { data, error, count } = await query;
+    const { data, error, count } = await query;
 
-  if (error) {
-    throw new Error(`Failed to get announcements: ${error.message}`);
-  }
+    if (error) {
+      throw new Error(`Failed to get announcements: ${error.message}`);
+    }
 
-  return {
-    announcements: data,
-    pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
-      total: count,
-      totalPages: Math.ceil(count / limit),
-    },
-  };
+    return {
+      announcements: data,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total: count,
+        totalPages: Math.ceil(count / limit),
+      },
+    };
+  });
 }
 
 /**

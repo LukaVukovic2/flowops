@@ -10,6 +10,60 @@ import { hashPassword } from '../utils/auth.js';
 import logger from '../utils/logger.js';
 
 /**
+ * Transform user data from snake_case (database) to camelCase (API)
+ */
+function transformUser(user) {
+  if (!user) return null;
+  return {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    firstName: user.first_name,
+    lastName: user.last_name,
+    isActive: user.is_active,
+    createdAt: user.created_at,
+    updatedAt: user.updated_at
+  };
+}
+
+/**
+ * GET /api/v1/users/assignable
+ * Get active users for assignment purposes (Tehničar and Administrator access)
+ */
+export async function getAssignableUsers(req, res) {
+  try {
+    const { limit } = req.query;
+
+    const filters = {
+      isActive: true, // Only active users
+      page: 1,
+      limit: parseInt(limit) || 100,
+    };
+
+    const result = await userModel.getUsers(filters);
+    
+    // Transform users to camelCase
+    const transformedUsers = result.users.map(transformUser);
+
+    res.json({
+      success: true,
+      data: {
+        users: transformedUsers,
+        total: result.pagination.total
+      }
+    });
+  } catch (error) {
+    logger.error('Error fetching assignable users:', error);
+    res.status(500).json({
+      error: {
+        code: 'SERVER_ERROR',
+        message: 'Greška pri dohvaćanju korisnika',
+      },
+    });
+  }
+}
+
+/**
  * GET /api/v1/users
  * Get all users with pagination and filtering
  * Requirement: 5.1, 5.5 - Display list of users
@@ -26,8 +80,14 @@ export async function getUsers(req, res) {
     };
 
     const result = await userModel.getUsers(filters);
+    
+    // Transform users to camelCase
+    const transformedUsers = result.users.map(transformUser);
 
-    res.json(result);
+    res.json({
+      users: transformedUsers,
+      pagination: result.pagination
+    });
   } catch (error) {
     logger.error('Error fetching users:', error);
     res.status(500).json({
@@ -59,7 +119,7 @@ export async function getUserById(req, res) {
       });
     }
 
-    res.json(user);
+    res.json(transformUser(user));
   } catch (error) {
     logger.error('Error fetching user:', error);
     res.status(500).json({
@@ -147,6 +207,9 @@ export async function updateUserRole(req, res) {
 
     const oldRole = targetUser.role;
 
+    // Store old role in res.locals for audit middleware
+    res.locals.oldRole = oldRole;
+
     // Update role
     const updatedUser = await userModel.updateUserRole(id, role);
 
@@ -162,7 +225,7 @@ export async function updateUserRole(req, res) {
 
     logger.info(`User role changed: ${id} from ${oldRole} to ${role} by admin ${admin.userId}`);
 
-    res.json(updatedUser);
+    res.json(transformUser(updatedUser));
   } catch (error) {
     logger.error('Error updating user role:', error);
     res.status(500).json({
@@ -251,7 +314,7 @@ export async function deactivateUser(req, res) {
 
     logger.info(`User deactivated: ${id} by admin ${admin.userId}`);
 
-    res.json(updatedUser);
+    res.json(transformUser(updatedUser));
   } catch (error) {
     logger.error('Error deactivating user:', error);
     res.status(500).json({
@@ -307,7 +370,7 @@ export async function activateUser(req, res) {
 
     logger.info(`User activated: ${id} by admin ${admin.userId}`);
 
-    res.json(updatedUser);
+    res.json(transformUser(updatedUser));
   } catch (error) {
     logger.error('Error activating user:', error);
     res.status(500).json({
@@ -376,7 +439,7 @@ export async function resetUserPassword(req, res) {
 
     res.json({
       message: 'Lozinka je uspješno resetirana',
-      user: updatedUser,
+      user: transformUser(updatedUser),
     });
   } catch (error) {
     logger.error('Error resetting user password:', error);

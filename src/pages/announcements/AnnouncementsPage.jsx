@@ -1,10 +1,11 @@
 /**
  * AnnouncementsPage Component
  * Main page for announcement management with list, create, detail, and edit views
- * Requirements: 3.1, 3.2, 3.3, 3.6, 3.7, 3.8, 12.1, 17.2
+ * Optimized with useCallback to prevent unnecessary rerenders
+ * Requirements: 3.1, 3.2, 3.3, 3.6, 3.7, 3.8, 12.1, 17.2, 36.1
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus } from 'lucide-react';
 import AnnouncementList from '../../components/announcements/AnnouncementList';
 import AnnouncementDetail from '../../components/announcements/AnnouncementDetail';
@@ -12,12 +13,15 @@ import AnnouncementForm from '../../components/announcements/AnnouncementForm';
 import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
 import { getAnnouncements, createAnnouncement, updateAnnouncement } from '../../services/announcementService';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { useNotification } from '../../context/NotificationContext';
+import { useTranslation } from '../../context/TranslationContext';
+import { handleApiError, isNetworkError } from '../../utils/errorHandler';
 
 const AnnouncementsPage = () => {
   const { user } = useAuth();
   const { showSuccess, showError } = useNotification();
+  const { t } = useTranslation();
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -33,47 +37,57 @@ const AnnouncementsPage = () => {
     loadAnnouncements();
   }, [filters]);
 
-  const loadAnnouncements = async () => {
+  const loadAnnouncements = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await getAnnouncements(filters);
-      setAnnouncements(data.announcements || data);
+      const response = await getAnnouncements(filters);
+      // API returns {success, data: [], pagination}
+      const announcementsArray = response.data || response.announcements || response;
+      setAnnouncements(Array.isArray(announcementsArray) ? announcementsArray : []);
     } catch (err) {
-      setError(err.response?.data?.message || 'Greška pri učitavanju objava');
-      console.error('Failed to load announcements:', err);
+      // Use centralized error handling - Requirements: 20.1, 20.2
+      const errorMessage = handleApiError(err, 'AnnouncementsPage.loadAnnouncements', t);
+      setError(errorMessage);
+      
+      // Show appropriate notification based on error type
+      if (isNetworkError(err)) {
+        showError(t('errors.network'));
+      } else {
+        showError(t('announcements.loadError'));
+      }
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters, t, showError]);
 
-  const handleFilterChange = (newFilters) => {
+  const handleFilterChange = useCallback((newFilters) => {
     setFilters(newFilters);
-  };
+  }, []);
 
-  const handleAnnouncementClick = (announcement) => {
+  const handleAnnouncementClick = useCallback((announcement) => {
     setSelectedAnnouncementId(announcement.id);
     setIsDetailModalOpen(true);
-  };
+  }, []);
 
-  const handleCreateAnnouncement = async (formData) => {
+  const handleCreateAnnouncement = useCallback(async (formData) => {
     try {
       setSubmitting(true);
       const newAnnouncement = await createAnnouncement(formData);
       setAnnouncements(prev => [newAnnouncement, ...prev]);
       setIsCreateModalOpen(false);
-      showSuccess('Objava je uspješno kreirana');
+      showSuccess(t('announcements.createSuccess'));
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Greška pri kreiranju objave';
+      // Use centralized error handling - Requirements: 20.1, 20.2, 20.7
+      const errorMessage = handleApiError(err, 'AnnouncementsPage.handleCreateAnnouncement', t);
       showError(errorMessage);
-      console.error('Failed to create announcement:', err);
       throw err;
     } finally {
       setSubmitting(false);
     }
-  };
+  }, [showSuccess, showError, t]);
 
-  const handleEditAnnouncement = async (formData) => {
+  const handleEditAnnouncement = useCallback(async (formData) => {
     try {
       setSubmitting(true);
       const updatedAnnouncement = await updateAnnouncement(editingAnnouncement.id, formData);
@@ -84,35 +98,35 @@ const AnnouncementsPage = () => {
       );
       setIsEditModalOpen(false);
       setEditingAnnouncement(null);
-      showSuccess('Objava je uspješno ažurirana');
+      showSuccess(t('announcements.updateSuccess'));
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Greška pri ažuriranju objave';
+      // Use centralized error handling - Requirements: 20.1, 20.2, 20.7
+      const errorMessage = handleApiError(err, 'AnnouncementsPage.handleEditAnnouncement', t);
       showError(errorMessage);
-      console.error('Failed to update announcement:', err);
       throw err;
     } finally {
       setSubmitting(false);
     }
-  };
+  }, [editingAnnouncement, showSuccess, showError, t]);
 
-  const handleAnnouncementUpdate = (updatedAnnouncement) => {
+  const handleAnnouncementUpdate = useCallback((updatedAnnouncement) => {
     setAnnouncements(prev =>
       prev.map(announcement =>
         announcement.id === updatedAnnouncement.id ? updatedAnnouncement : announcement
       )
     );
-  };
+  }, []);
 
-  const handleAnnouncementDelete = (announcementId) => {
+  const handleAnnouncementDelete = useCallback((announcementId) => {
     setAnnouncements(prev => prev.filter(announcement => announcement.id !== announcementId));
     setIsDetailModalOpen(false);
-  };
+  }, []);
 
-  const handleEditClick = (announcement) => {
+  const handleEditClick = useCallback((announcement) => {
     setEditingAnnouncement(announcement);
     setIsDetailModalOpen(false);
     setIsEditModalOpen(true);
-  };
+  }, []);
 
   // Check if user can create announcements (Tehničar or Administrator)
   const canCreateAnnouncement = user?.role === 'Tehničar' || user?.role === 'Administrator';

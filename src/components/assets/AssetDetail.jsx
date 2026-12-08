@@ -1,41 +1,34 @@
 /**
  * AssetDetail Component
- * Detailed view of a single asset with linked tickets
- * Requirements: 8.7, 8.9
+ * Displays full asset details with linked tickets
+ * Requirements: 8.4, 8.6, 8.7, 12.1
  */
 
 import React, { useState, useEffect } from 'react';
-import { 
-  MapPin, Calendar, Package, Edit, Trash2, 
-  Info, FileText, AlertTriangle 
-} from 'lucide-react';
-import AssetTypeBadge from './AssetTypeBadge';
-import AssetStatusBadge from './AssetStatusBadge';
+import { Package, MapPin, Calendar, Hash, Edit, Trash2, ExternalLink } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
+import { useNotification } from '../../context/NotificationContext';
+import Badge from '../common/Badge';
 import Button from '../common/Button';
 import Modal from '../common/Modal';
 import LoadingSkeleton from '../common/LoadingSkeleton';
-import TicketCard from '../tickets/TicketCard';
-import { formatDate } from '../../utils/dateFormatter';
-import { useAuth } from '../../context/AuthContext';
+import { formatDate, formatDateTime } from '../../utils/dateFormatter';
 import { getAssetById, deleteAsset, getAssetTickets } from '../../services/assetService';
 
-const AssetDetail = ({ assetId, onClose, onUpdate, onDelete, onEdit, onTicketClick }) => {
+const AssetDetail = ({ assetId, onClose, onUpdate, onDelete, onEdit }) => {
   const { user } = useAuth();
+  const { showSuccess, showError } = useNotification();
   const [asset, setAsset] = useState(null);
-  const [linkedTickets, setLinkedTickets] = useState([]);
+  const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [ticketsLoading, setTicketsLoading] = useState(false);
+  const [loadingTickets, setLoadingTickets] = useState(false);
   const [error, setError] = useState(null);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [actionLoading, setActionLoading] = useState(false);
-
-  // Determine permissions
-  const canEdit = user?.role === 'Tehničar' || user?.role === 'Administrator';
-  const canDelete = user?.role === 'Administrator';
+  const [deleting, setDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     loadAsset();
-    loadLinkedTickets();
+    loadTickets();
   }, [assetId]);
 
   const loadAsset = async () => {
@@ -52,276 +45,295 @@ const AssetDetail = ({ assetId, onClose, onUpdate, onDelete, onEdit, onTicketCli
     }
   };
 
-  const loadLinkedTickets = async () => {
+  const loadTickets = async () => {
     try {
-      setTicketsLoading(true);
-      const tickets = await getAssetTickets(assetId);
-      setLinkedTickets(Array.isArray(tickets) ? tickets : tickets.tickets || []);
+      setLoadingTickets(true);
+      const data = await getAssetTickets(assetId);
+      // Handle different response formats
+      const ticketsArray = data?.tickets || data?.data || data || [];
+      setTickets(Array.isArray(ticketsArray) ? ticketsArray : []);
     } catch (err) {
-      console.error('Failed to load linked tickets:', err);
-      setLinkedTickets([]);
+      console.error('Failed to load tickets:', err);
+      setTickets([]);
     } finally {
-      setTicketsLoading(false);
+      setLoadingTickets(false);
     }
   };
 
   const handleDelete = async () => {
     try {
-      setActionLoading(true);
+      setDeleting(true);
       await deleteAsset(assetId);
-      setIsDeleteModalOpen(false);
-      if (onDelete) onDelete(assetId);
-      if (onClose) onClose();
+      showSuccess('Imovina je uspješno obrisana');
+      onDelete?.(assetId);
+      onClose?.();
     } catch (err) {
-      setError(err.response?.data?.message || 'Greška pri brisanju imovine');
+      const errorMessage = err.response?.data?.message || 'Greška pri brisanju imovine';
+      setError(errorMessage);
+      showError(errorMessage);
       console.error('Failed to delete asset:', err);
     } finally {
-      setActionLoading(false);
+      setDeleting(false);
+      setShowDeleteConfirm(false);
     }
   };
 
-  // Check warranty status
-  const warrantyExpiry = asset?.warrantyExpiry ? new Date(asset.warrantyExpiry) : null;
-  const isWarrantyExpired = warrantyExpiry && warrantyExpiry < new Date();
-  const isWarrantyExpiringSoon = warrantyExpiry && 
-    !isWarrantyExpired && 
-    warrantyExpiry <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  // Check permissions - only Administrators can delete
+  const canEdit = user?.role === 'Administrator' || user?.role === 'Tehničar';
+  const canDelete = user?.role === 'Administrator';
 
   if (loading) {
-    return <LoadingSkeleton variant="asset-detail" />;
-  }
-
-  if (error || !asset) {
     return (
-      <div className="bg-red-900/20 border border-red-700 rounded-lg p-4 text-red-400">
-        {error || 'Imovina nije pronađena'}
+      <div className="space-y-4">
+        <LoadingSkeleton className="h-8 w-3/4" />
+        <LoadingSkeleton className="h-32 w-full" />
+        <LoadingSkeleton className="h-4 w-full" />
+        <LoadingSkeleton className="h-4 w-2/3" />
       </div>
     );
   }
 
+  if (error || !asset) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-red-400 mb-4">{error || 'Imovina nije pronađena'}</p>
+        <Button variant="secondary" onClick={onClose}>
+          Zatvori
+        </Button>
+      </div>
+    );
+  }
+
+  // Map status to badge variant
+  const statusVariant = {
+    'Active': 'success',
+    'Inactive': 'default',
+    'Maintenance': 'warning',
+    'Retired': 'danger'
+  }[asset.status] || 'default';
+
+  const typeVariant = {
+    'Hardware': 'info',
+    'Software': 'success',
+    'Network': 'warning',
+    'Peripheral': 'default'
+  }[asset.type] || 'default';
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div className="flex-1">
-            <h2 className="text-2xl font-bold text-white mb-2">{asset.name}</h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <AssetTypeBadge type={asset.type} />
-              <AssetStatusBadge status={asset.status} />
-            </div>
-          </div>
-          
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            {canEdit && (
-              <Button
-                variant="secondary"
-                size="small"
-                onClick={() => onEdit && onEdit(asset)}
-              >
-                <Edit size={16} className="mr-1" />
-                Uredi
-              </Button>
-            )}
-            {canDelete && (
-              <Button
-                variant="danger"
-                size="small"
-                onClick={() => setIsDeleteModalOpen(true)}
-              >
-                <Trash2 size={16} className="mr-1" />
-                Obriši
-              </Button>
-            )}
-          </div>
+      {/* Header with badges and actions */}
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <Badge variant={typeVariant}>{asset.type}</Badge>
+          <Badge variant={statusVariant}>{asset.status}</Badge>
         </div>
 
-        {/* Warranty Warning */}
-        {(isWarrantyExpired || isWarrantyExpiringSoon) && (
-          <div className={`flex items-start gap-2 p-3 rounded-lg mb-4 ${
-            isWarrantyExpired 
-              ? 'bg-red-900/20 border border-red-700 text-red-400'
-              : 'bg-yellow-900/20 border border-yellow-700 text-yellow-400'
-          }`}>
-            <AlertTriangle size={20} className="flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-medium">
-                {isWarrantyExpired ? 'Garancija je istekla' : 'Garancija uskoro ističe'}
-              </p>
-              <p className="text-sm mt-1">
-                Datum isteka: {formatDate(asset.warrantyExpiry)}
-              </p>
-            </div>
-          </div>
-        )}
+        {/* Action buttons */}
+        <div className="flex items-center gap-2">
+          {canEdit && (
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => onEdit?.(asset)}
+            >
+              <Edit size={16} className="mr-1" />
+              Uredi
+            </Button>
+          )}
+          
+          {canDelete && (
+            <Button
+              variant="danger"
+              size="small"
+              onClick={() => setShowDeleteConfirm(true)}
+            >
+              <Trash2 size={16} className="mr-1" />
+              Obriši
+            </Button>
+          )}
+        </div>
+      </div>
 
-        {/* Basic Information */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Manufacturer and Model */}
-          {(asset.manufacturer || asset.model) && (
-            <div className="flex items-start gap-2">
-              <Package size={18} className="text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-xs text-gray-400">Proizvođač / Model</p>
-                <p className="text-white">
-                  {asset.manufacturer && asset.model 
-                    ? `${asset.manufacturer} ${asset.model}`
-                    : asset.manufacturer || asset.model}
-                </p>
-              </div>
+      {/* Asset Name */}
+      <h1 className="text-3xl font-bold text-white">
+        <Package className="inline-block mr-2 mb-1" size={32} />
+        {asset.name}
+      </h1>
+
+      {/* Asset Details Grid */}
+      <div className="bg-gray-800/50 rounded-lg p-6 space-y-4">
+        <h2 className="text-xl font-semibold text-white mb-4">Detalji</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-300">
+          {/* Manufacturer */}
+          {asset.manufacturer && (
+            <div>
+              <p className="text-sm text-gray-400 mb-1">Proizvođač</p>
+              <p className="font-medium">{asset.manufacturer}</p>
+            </div>
+          )}
+
+          {/* Model */}
+          {asset.model && (
+            <div>
+              <p className="text-sm text-gray-400 mb-1">Model</p>
+              <p className="font-medium">{asset.model}</p>
             </div>
           )}
 
           {/* Serial Number */}
-          {asset.serialNumber && (
-            <div className="flex items-start gap-2">
-              <Info size={18} className="text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-xs text-gray-400">Serijski broj</p>
-                <p className="text-white font-mono">{asset.serialNumber}</p>
-              </div>
+          {asset.serial_number && (
+            <div>
+              <p className="text-sm text-gray-400 mb-1">Serijski broj</p>
+              <p className="font-mono text-sm">{asset.serial_number}</p>
             </div>
           )}
 
           {/* Location */}
           {asset.location && (
-            <div className="flex items-start gap-2">
-              <MapPin size={18} className="text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-xs text-gray-400">Lokacija</p>
-                <p className="text-white">{asset.location}</p>
+            <div>
+              <p className="text-sm text-gray-400 mb-1">Lokacija</p>
+              <div className="flex items-center gap-2">
+                <MapPin size={16} className="text-gray-500" />
+                <p>{asset.location}</p>
               </div>
             </div>
           )}
 
+          {/* Assigned User */}
+          {asset.assigned_to_user && (
+            <div>
+              <p className="text-sm text-gray-400 mb-1">Dodijeljeno korisniku</p>
+              <p className="font-medium">
+                {asset.assigned_to_user.first_name} {asset.assigned_to_user.last_name}
+                <span className="text-sm text-gray-400 ml-2">
+                  ({asset.assigned_to_user.email})
+                </span>
+              </p>
+            </div>
+          )}
+
           {/* Purchase Date */}
-          {asset.purchaseDate && (
-            <div className="flex items-start gap-2">
-              <Calendar size={18} className="text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-xs text-gray-400">Datum kupnje</p>
-                <p className="text-white">{formatDate(asset.purchaseDate)}</p>
+          {asset.purchase_date && (
+            <div>
+              <p className="text-sm text-gray-400 mb-1">Datum kupovine</p>
+              <div className="flex items-center gap-2">
+                <Calendar size={16} className="text-gray-500" />
+                <p>{formatDate(asset.purchase_date)}</p>
               </div>
             </div>
           )}
 
           {/* Warranty Expiry */}
-          {asset.warrantyExpiry && (
-            <div className="flex items-start gap-2">
-              <Calendar size={18} className="text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-xs text-gray-400">Istek garancije</p>
-                <p className={`font-medium ${
-                  isWarrantyExpired 
-                    ? 'text-red-400' 
-                    : isWarrantyExpiringSoon 
-                      ? 'text-yellow-400'
-                      : 'text-white'
-                }`}>
-                  {formatDate(asset.warrantyExpiry)}
-                </p>
+          {asset.warranty_expiry && (
+            <div>
+              <p className="text-sm text-gray-400 mb-1">Istek garancije</p>
+              <div className="flex items-center gap-2">
+                <Calendar size={16} className="text-gray-500" />
+                <p>{formatDate(asset.warranty_expiry)}</p>
               </div>
             </div>
           )}
         </div>
-      </div>
 
-      {/* Notes */}
-      {asset.notes && (
-        <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
-          <div className="flex items-center gap-2 mb-3">
-            <FileText size={18} className="text-gray-400" />
-            <h3 className="text-lg font-semibold text-white">Napomene</h3>
-          </div>
-          <p className="text-gray-300 whitespace-pre-wrap">{asset.notes}</p>
-        </div>
-      )}
-
-      {/* Linked Tickets */}
-      <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-white">Povezani tiketi</h3>
-          <span className="text-sm text-gray-400">
-            {linkedTickets.length} {linkedTickets.length === 1 ? 'tiket' : 'tiketa'}
-          </span>
-        </div>
-
-        {ticketsLoading ? (
-          <div className="space-y-3">
-            {[1, 2].map(i => (
-              <LoadingSkeleton key={i} className="h-32" />
-            ))}
-          </div>
-        ) : linkedTickets.length === 0 ? (
-          <p className="text-gray-400 text-center py-8">
-            Nema povezanih tiketa za ovu imovinu
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {linkedTickets.map(ticket => (
-              <TicketCard
-                key={ticket.id}
-                ticket={ticket}
-                onClick={() => onTicketClick && onTicketClick(ticket)}
-              />
-            ))}
+        {/* Notes */}
+        {asset.notes && (
+          <div className="mt-4 pt-4 border-t border-gray-700">
+            <p className="text-sm text-gray-400 mb-2">Bilješke</p>
+            <p className="text-gray-300 whitespace-pre-wrap">{asset.notes}</p>
           </div>
         )}
       </div>
 
-      {/* Timestamps */}
-      <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="text-gray-400">Kreirano</p>
-            <p className="text-white">{formatDate(asset.createdAt)}</p>
+      {/* Linked Tickets Section */}
+      <div className="bg-gray-800/50 rounded-lg p-6">
+        <h2 className="text-xl font-semibold text-white mb-4">
+          Povezani tiketi ({tickets.length})
+        </h2>
+        
+        {loadingTickets ? (
+          <LoadingSkeleton className="h-20 w-full" />
+        ) : tickets.length > 0 ? (
+          <div className="space-y-3">
+            {tickets.map((ticket) => (
+              <div
+                key={ticket.id}
+                className="bg-gray-700/50 rounded-lg p-4 hover:bg-gray-700 transition-colors"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h3 className="font-medium text-white mb-1">
+                      #{ticket.ticket_number} - {ticket.title}
+                    </h3>
+                    <div className="flex items-center gap-3 text-sm text-gray-400">
+                      <Badge variant="default" size="small">
+                        {ticket.status}
+                      </Badge>
+                      <Badge variant="info" size="small">
+                        {ticket.priority}
+                      </Badge>
+                      <span>{formatDateTime(ticket.created_at)}</span>
+                    </div>
+                  </div>
+                  <ExternalLink size={16} className="text-gray-500 flex-shrink-0 ml-2" />
+                </div>
+              </div>
+            ))}
           </div>
-          {asset.updatedAt && asset.updatedAt !== asset.createdAt && (
-            <div>
-              <p className="text-gray-400">Ažurirano</p>
-              <p className="text-white">{formatDate(asset.updatedAt)}</p>
-            </div>
-          )}
-        </div>
+        ) : (
+          <p className="text-gray-400 text-center py-8">
+            Nema povezanih tiketa
+          </p>
+        )}
       </div>
+
+      {/* Timestamps */}
+      <div className="text-sm text-gray-400 border-t border-gray-700 pt-4">
+        <p>Kreirano: {formatDateTime(asset.created_at)}</p>
+        {asset.updated_at && asset.updated_at !== asset.created_at && (
+          <p>Ažurirano: {formatDateTime(asset.updated_at)}</p>
+        )}
+      </div>
+
+      {/* Error Display */}
+      {error && (
+        <div className="bg-red-900/20 border border-red-700 rounded-lg p-4 text-red-400">
+          {error}
+        </div>
+      )}
 
       {/* Delete Confirmation Modal */}
       <Modal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        title="Potvrda brisanja"
-        footer={
-          <>
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        title="Potvrdi brisanje"
+        size="small"
+      >
+        <div className="space-y-4">
+          <p className="text-gray-300">
+            Jeste li sigurni da želite obrisati ovu imovinu?
+          </p>
+          <p className="text-sm text-gray-400">
+            Ova radnja se ne može poništiti. Povezani tiketi neće biti obrisani.
+          </p>
+          <div className="flex items-center justify-end gap-3">
             <Button
               variant="secondary"
-              onClick={() => setIsDeleteModalOpen(false)}
-              disabled={actionLoading}
+              onClick={() => setShowDeleteConfirm(false)}
+              disabled={deleting}
             >
               Odustani
             </Button>
             <Button
               variant="danger"
               onClick={handleDelete}
-              loading={actionLoading}
-              disabled={actionLoading}
+              loading={deleting}
+              disabled={deleting}
             >
               Obriši
             </Button>
-          </>
-        }
-      >
-        <p className="text-gray-300">
-          Jeste li sigurni da želite obrisati ovu imovinu? Ova radnja se ne može poništiti.
-        </p>
-        {linkedTickets.length > 0 && (
-          <div className="mt-4 p-3 bg-yellow-900/20 border border-yellow-700 rounded-lg">
-            <p className="text-yellow-400 text-sm">
-              <AlertTriangle size={16} className="inline mr-1" />
-              Ova imovina ima {linkedTickets.length} povezan{linkedTickets.length === 1 ? '' : 'ih'} tiket{linkedTickets.length === 1 ? '' : 'a'}.
-            </p>
           </div>
-        )}
+        </div>
       </Modal>
     </div>
   );

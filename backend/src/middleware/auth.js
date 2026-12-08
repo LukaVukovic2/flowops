@@ -50,6 +50,7 @@ export async function authMiddleware(req, res, next) {
       const user = await getUserById(decoded.userId);
 
       if (!user) {
+        console.log('[authMiddleware] User not found for ID:', decoded.userId);
         return res.status(401).json({
           error: 'Neautorizirani pristup',
           message: 'Korisnički račun ne postoji'
@@ -57,6 +58,7 @@ export async function authMiddleware(req, res, next) {
       }
 
       if (!user.is_active) {
+        console.log('[authMiddleware] User account is inactive:', decoded.userId);
         return res.status(401).json({
           error: 'Račun deaktiviran',
           message: 'Vaš korisnički račun je deaktiviran. Kontaktirajte administratora.'

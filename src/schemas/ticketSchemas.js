@@ -24,13 +24,17 @@ export const ticketSchema = z.object({
       errorMap: () => ({ message: 'Odaberite valjani prioritet' })
     }),
   assigneeId: z
-    .union([
-      z.string().transform((val) => val === '' ? null : Number(val)),
-      z.number(),
-      z.null()
-    ])
+    .string()
+    .uuid('Nevažeći ID tehničara')
     .optional()
-    .nullable(),
+    .nullable()
+    .or(z.literal('')),
+  assetId: z
+    .string()
+    .uuid('Nevažeći ID imovine')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
 });
 
 /**

@@ -77,3 +77,16 @@ export const getUsersByRole = async (role) => {
   });
   return response.data.users || response.data;
 };
+
+/**
+ * Get active users for assignment purposes
+ * Accessible to Tehničar and Administrator
+ * @param {number} limit - Maximum number of users to return
+ * @returns {Promise<Array>} List of active users
+ */
+export const getAssignableUsers = async (limit = 100) => {
+  const response = await apiClient.get('/users/assignable', {
+    params: { limit }
+  });
+  return response.data;
+};

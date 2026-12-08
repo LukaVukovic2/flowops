@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Server
 } from 'lucide-react';
+import { useTranslation } from '../../context/TranslationContext';
 import { getDashboardStats, getRecentActivity } from '../../services/dashboardService';
 import StatCard from '../../components/dashboard/StatCard';
 import TicketStatsCard from '../../components/dashboard/TicketStatsCard';
@@ -26,6 +27,7 @@ import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import { useAuth } from '../../hooks/useAuth';
 
 const DashboardPage = () => {
+  const { t } = useTranslation();
   const { user, role } = useAuth();
   const [stats, setStats] = useState(null);
   const [recentActivity, setRecentActivity] = useState(null);
@@ -67,7 +69,7 @@ const DashboardPage = () => {
       setLastRefresh(new Date());
     } catch (err) {
       console.error('Error fetching dashboard data:', err);
-      setError(err.response?.data?.error?.message || 'Greška prilikom učitavanja statistike');
+      setError(err.response?.data?.error?.message || t('dashboard.loadError'));
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -155,7 +157,7 @@ const DashboardPage = () => {
           <div className="bg-red-900/20 border border-red-500/50 rounded-lg p-6 max-w-2xl mx-auto">
             <div className="flex items-center gap-3 mb-4">
               <AlertCircle className="text-red-400" size={24} />
-              <h2 className="text-xl font-semibold text-red-400">Greška</h2>
+              <h2 className="text-xl font-semibold text-red-400">{t('common.error')}</h2>
             </div>
             <p className="text-gray-300 mb-4">{error}</p>
             <button

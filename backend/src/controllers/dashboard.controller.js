@@ -21,17 +21,27 @@ import * as DashboardService from '../services/dashboard.service.js';
 export async function getDashboardStats(req, res) {
   try {
     const { userId, role } = req.user;
+    
+    console.log('[Dashboard] Getting stats for user:', { userId, role });
 
     // Get statistics based on user role
     const stats = await DashboardService.getDashboardStatistics(userId, role);
+    
+    console.log('[Dashboard] Stats fetched successfully');
 
     res.status(200).json(stats);
   } catch (error) {
-    console.error('Error getting dashboard statistics:', error);
+    console.error('[Dashboard] ERROR getting dashboard statistics:', {
+      message: error.message,
+      stack: error.stack,
+      userId: req.user?.userId,
+      role: req.user?.role
+    });
     res.status(500).json({
       error: {
         code: 'INTERNAL_ERROR',
-        message: 'Greška prilikom dohvaćanja statistike'
+        message: 'Greška prilikom dohvaćanja statistike',
+        details: error.message
       }
     });
   }
@@ -47,16 +57,26 @@ export async function getRecentActivity(req, res) {
   try {
     const { userId, role } = req.user;
     const limit = parseInt(req.query.limit) || 10;
+    
+    console.log('[Dashboard] Getting recent activity for user:', { userId, role, limit });
 
     const activity = await DashboardService.getRecentActivity(userId, role, limit);
+    
+    console.log('[Dashboard] Recent activity fetched successfully');
 
     res.status(200).json(activity);
   } catch (error) {
-    console.error('Error getting recent activity:', error);
+    console.error('[Dashboard] ERROR getting recent activity:', {
+      message: error.message,
+      stack: error.stack,
+      userId: req.user?.userId,
+      role: req.user?.role
+    });
     res.status(500).json({
       error: {
         code: 'INTERNAL_ERROR',
-        message: 'Greška prilikom dohvaćanja nedavne aktivnosti'
+        message: 'Greška prilikom dohvaćanja nedavne aktivnosti',
+        details: error.message
       }
     });
   }

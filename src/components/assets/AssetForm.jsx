@@ -1,10 +1,10 @@
 /**
  * AssetForm Component
- * Form for creating and editing IT assets
+ * Form for creating and editing assets with validation
  * Requirements: 8.1, 8.4, 12.1, 12.6
  */
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Input from '../common/Input';
@@ -12,41 +12,72 @@ import Textarea from '../common/Textarea';
 import Select from '../common/Select';
 import Button from '../common/Button';
 import { assetSchema } from '../../schemas/assetSchemas';
+import { getAssignableUsers } from '../../services/userService';
+import { useAuth } from '../../hooks/useAuth';
 
 const AssetForm = ({ asset = null, onSubmit, onCancel, isLoading = false }) => {
   const isEditing = !!asset;
+  const { user } = useAuth();
+  const [users, setUsers] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
 
   const {
     register,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(assetSchema),
     defaultValues: {
       name: asset?.name || '',
       type: asset?.type || 'Hardware',
       status: asset?.status || 'Active',
-      serialNumber: asset?.serialNumber || '',
+      serialNumber: asset?.serial_number || '',
       model: asset?.model || '',
       manufacturer: asset?.manufacturer || '',
       location: asset?.location || '',
-      purchaseDate: asset?.purchaseDate ? asset.purchaseDate.split('T')[0] : '',
-      warrantyExpiry: asset?.warrantyExpiry ? asset.warrantyExpiry.split('T')[0] : '',
-      notes: asset?.notes || ''
-    }
+      purchaseDate: asset?.purchase_date || '',
+      warrantyExpiry: asset?.warranty_expiry || '',
+      notes: asset?.notes || '',
+      assignedTo: asset?.assigned_to || '',
+    },
   });
 
+  // Fetch all users for assignment dropdown
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setLoadingUsers(true);
+      try {
+        const response = await getAssignableUsers(100);
+        console.log('Users response:', response); // Debug log
+        // Handle wrapped response format: {success: true, data: {users: [], total: X}}
+        const usersList = response.data?.users || response.users || [];
+        console.log('Extracted users:', usersList); // Debug log
+        setUsers(Array.isArray(usersList) ? usersList : []);
+      } catch (error) {
+        console.error('Error loading users:', error);
+        setUsers([]); // Set empty array on error
+      } finally {
+        setLoadingUsers(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
+
   const handleFormSubmit = (data) => {
-    // Convert empty strings to null for optional fields
+    // Clean up empty strings to null
     const formData = {
-      ...data,
+      name: data.name,
+      type: data.type,
+      status: data.status,
       serialNumber: data.serialNumber || null,
       model: data.model || null,
       manufacturer: data.manufacturer || null,
       location: data.location || null,
       purchaseDate: data.purchaseDate || null,
       warrantyExpiry: data.warrantyExpiry || null,
-      notes: data.notes || null
+      notes: data.notes || null,
+      assignedTo: data.assignedTo || null,
     };
     onSubmit(formData);
   };
@@ -54,147 +85,144 @@ const AssetForm = ({ asset = null, onSubmit, onCancel, isLoading = false }) => {
   const typeOptions = [
     { value: 'Hardware', label: 'Hardware' },
     { value: 'Software', label: 'Software' },
-    { value: 'Network', label: 'Network' },
-    { value: 'Peripheral', label: 'Peripheral' }
+    { value: 'Network', label: 'Mrežna oprema' },
+    { value: 'Peripheral', label: 'Periferija' },
   ];
 
   const statusOptions = [
-    { value: 'Active', label: 'Active' },
-    { value: 'Inactive', label: 'Inactive' },
-    { value: 'Maintenance', label: 'Maintenance' },
-    { value: 'Retired', label: 'Retired' }
+    { value: 'Active', label: 'Aktivan' },
+    { value: 'Inactive', label: 'Neaktivan' },
+    { value: 'Maintenance', label: 'Održavanje' },
+    { value: 'Retired', label: 'Umirovljen' },
+  ];
+
+  // Build user options for dropdown
+  const userOptions = [
+    { value: '', label: '-- Nije dodijeljeno --' },
+    ...users.map(u => ({
+      value: u.id || u.user_id, // Handle both field names
+      label: `${u.first_name} ${u.last_name} (${u.email})`
+    }))
   ];
 
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
-      {/* Basic Information Section */}
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium text-white border-b border-gray-700 pb-2">
-          Osnovne informacije
-        </h3>
+      {/* Name */}
+      <Input
+        label="Naziv"
+        name="name"
+        placeholder="Unesite naziv imovine"
+        required
+        error={errors.name?.message}
+        {...register('name')}
+      />
 
-        {/* Name */}
-        <Input
-          label="Naziv"
-          name="name"
-          placeholder="Unesite naziv imovine"
+      {/* Type and Status - Two columns */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Select
+          label="Tip"
+          name="type"
+          options={typeOptions}
           required
-          error={errors.name?.message}
-          {...register('name')}
+          error={errors.type?.message}
+          {...register('type')}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Type */}
-          <Select
-            label="Tip"
-            name="type"
-            options={typeOptions}
-            required
-            error={errors.type?.message}
-            {...register('type')}
-          />
-
-          {/* Status */}
-          <Select
-            label="Status"
-            name="status"
-            options={statusOptions}
-            required
-            error={errors.status?.message}
-            {...register('status')}
-          />
-        </div>
-      </div>
-
-      {/* Technical Details Section */}
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium text-white border-b border-gray-700 pb-2">
-          Tehnički detalji
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Serial Number */}
-          <Input
-            label="Serijski broj"
-            name="serialNumber"
-            placeholder="Unesite serijski broj"
-            error={errors.serialNumber?.message}
-            {...register('serialNumber')}
-          />
-
-          {/* Model */}
-          <Input
-            label="Model"
-            name="model"
-            placeholder="Unesite model"
-            error={errors.model?.message}
-            {...register('model')}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Manufacturer */}
-          <Input
-            label="Proizvođač"
-            name="manufacturer"
-            placeholder="Unesite proizvođača"
-            error={errors.manufacturer?.message}
-            {...register('manufacturer')}
-          />
-
-          {/* Location */}
-          <Input
-            label="Lokacija"
-            name="location"
-            placeholder="Unesite lokaciju"
-            error={errors.location?.message}
-            {...register('location')}
-          />
-        </div>
-      </div>
-
-      {/* Purchase and Warranty Section */}
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium text-white border-b border-gray-700 pb-2">
-          Kupovina i garancija
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Purchase Date */}
-          <Input
-            label="Datum kupovine"
-            name="purchaseDate"
-            type="date"
-            error={errors.purchaseDate?.message}
-            {...register('purchaseDate')}
-          />
-
-          {/* Warranty Expiry */}
-          <Input
-            label="Istek garancije"
-            name="warrantyExpiry"
-            type="date"
-            error={errors.warrantyExpiry?.message}
-            {...register('warrantyExpiry')}
-          />
-        </div>
-      </div>
-
-      {/* Additional Information Section */}
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium text-white border-b border-gray-700 pb-2">
-          Dodatne informacije
-        </h3>
-
-        {/* Notes */}
-        <Textarea
-          label="Bilješke"
-          name="notes"
-          placeholder="Unesite dodatne bilješke"
-          rows={4}
-          error={errors.notes?.message}
-          {...register('notes')}
+        <Select
+          label="Status"
+          name="status"
+          options={statusOptions}
+          required
+          error={errors.status?.message}
+          {...register('status')}
         />
+      </div>
+
+      {/* Manufacturer and Model - Two columns */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input
+          label="Proizvođač"
+          name="manufacturer"
+          placeholder="npr. Dell, HP, Cisco"
+          error={errors.manufacturer?.message}
+          {...register('manufacturer')}
+        />
+
+        <Input
+          label="Model"
+          name="model"
+          placeholder="npr. PowerEdge R740"
+          error={errors.model?.message}
+          {...register('model')}
+        />
+      </div>
+
+      {/* Serial Number and Location */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input
+          label="Serijski broj"
+          name="serialNumber"
+          placeholder="Unesite serijski broj"
+          error={errors.serialNumber?.message}
+          {...register('serialNumber')}
+        />
+
+        <Input
+          label="Lokacija"
+          name="location"
+          placeholder="npr. Serverska soba A, Rack 3"
+          error={errors.location?.message}
+          {...register('location')}
+        />
+      </div>
+
+      {/* Assigned To User */}
+      <Select
+        label="Dodijeljeno korisniku"
+        name="assignedTo"
+        options={userOptions}
+        disabled={loadingUsers}
+        error={errors.assignedTo?.message}
+        {...register('assignedTo')}
+      />
+
+      {/* Purchase Date and Warranty Expiry - Two columns */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input
+          label="Datum kupovine"
+          name="purchaseDate"
+          type="date"
+          error={errors.purchaseDate?.message}
+          {...register('purchaseDate')}
+        />
+
+        <Input
+          label="Istek garancije"
+          name="warrantyExpiry"
+          type="date"
+          error={errors.warrantyExpiry?.message}
+          {...register('warrantyExpiry')}
+        />
+      </div>
+
+      {/* Notes */}
+      <Textarea
+        label="Bilješke"
+        name="notes"
+        placeholder="Dodatne informacije o imovini..."
+        rows={4}
+        error={errors.notes?.message}
+        {...register('notes')}
+      />
+
+      {/* Info Box */}
+      <div className="bg-blue-900/20 border border-blue-700 rounded-lg p-4 text-blue-300 text-sm">
+        <p className="font-medium mb-1">Napomena:</p>
+        <ul className="list-disc list-inside space-y-1 text-blue-400">
+          <li>Obavezna polja: Naziv, Tip i Status</li>
+          <li>Sva ostala polja su opcionalna</li>
+          <li>Serijski broj može biti koristan za praćenje imovine</li>
+        </ul>
       </div>
 
       {/* Form Actions */}
@@ -215,7 +243,7 @@ const AssetForm = ({ asset = null, onSubmit, onCancel, isLoading = false }) => {
           loading={isLoading}
           disabled={isLoading}
         >
-          {isEditing ? 'Spremi' : 'Kreiraj'}
+          {isEditing ? 'Spremi promjene' : 'Kreiraj imovinu'}
         </Button>
       </div>
     </form>

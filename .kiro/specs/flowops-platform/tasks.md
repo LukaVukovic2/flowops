@@ -71,7 +71,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Add indexes on user_id, created_at, action_type, service_name
     - _Requirements: 16.1, 16.2, 7.4_
 
-- [ ] 3. Checkpoint - Database foundation complete
+- [x] 3. Checkpoint - Database foundation complete
   - Ensure all migrations apply successfully without errors
   - Verify all foreign key constraints work correctly
   - Verify all indexes are created
@@ -148,7 +148,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Show success/error notifications for actions
     - _Requirements: 5.5, 5.9, 12.1_
 
-- [ ] 7. Checkpoint - Authentication system complete
+- [x] 7. Checkpoint - Authentication system complete
   - Test registration, login, logout workflows
   - Verify JWT tokens expire after 24 hours
   - Verify role-based access control prevents unauthorized actions
@@ -203,7 +203,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Show author names for all comments and changes
     - _Requirements: 2.6, 2.7, 12.2_
 
-- [ ] 10. Checkpoint - Ticket system complete
+- [x] 10. Checkpoint - Ticket system complete
   - Test creating tickets as Registrirani_Korisnik
   - Verify tickets start with status "Nova"
   - Verify Registrirani_Korisnik can only view own tickets
@@ -236,8 +236,8 @@ This implementation plan breaks down the development into logically ordered, tes
     - ✅ Implement DELETE /api/v1/announcements/categories/:id (Administrator only)
     - _Requirements: 3.2_
 
-- [ ] 12. Announcement CMS frontend
-  - [ ] 12.1 Create announcement display components
+- [x] 12. Announcement CMS frontend
+  - [x] 12.1 Create announcement display components
     - Build AnnouncementList component with category badges and images
     - Build AnnouncementCard component with publish date formatting
     - Build AnnouncementDetail component for full content view
@@ -259,7 +259,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Display filter controls in Croatian
     - _Requirements: 17.2_
 
-- [ ] 13. Checkpoint - Announcement system complete
+- [x] 13. Checkpoint - Announcement system complete
   - Test creating announcements as Tehničar
   - Verify unpublished announcements not visible to non-Tehničar
   - Test publishing announcements
@@ -306,7 +306,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Show full statistics and external service status for Tehničar/Administrator
     - _Requirements: 6.8, 6.9_
 
-- [ ] 16. Checkpoint - Dashboard complete
+- [x] 16. Checkpoint - Dashboard complete
   - Verify ticket counts match actual database counts
   - Test dashboard loads within 2 seconds
   - Verify Posjetitelj sees only public information
@@ -350,7 +350,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Display Croatian labels and validation errors
     - _Requirements: 8.1, 8.4, 8.8, 8.10, 12.1_
 
-- [ ] 19. Checkpoint - Asset management complete
+- [x] 19. Checkpoint - Asset management complete
   - Test creating assets as Tehničar
   - Test linking assets to tickets
   - Verify asset-ticket relationships display correctly
@@ -360,7 +360,7 @@ This implementation plan breaks down the development into logically ordered, tes
 
 ### Phase 7: Workflow Automation Engine
 
-- [ ] 20. Workflow engine core
+- [x] 20. Workflow engine core
   - [x] 20.1 Implement workflow trigger evaluators
     - Create TriggerEvaluator for ticket_created trigger
     - Create TriggerEvaluator for ticket_status_changed trigger
@@ -389,8 +389,8 @@ This implementation plan breaks down the development into logically ordered, tes
     - Prevent activation of workflows with circular dependencies
     - _Requirements: 4.8_
 
-- [ ] 21. Workflow management backend API
-  - [ ] 21.1 Implement workflow CRUD endpoints
+- [x] 21. Workflow management backend API
+  - [x] 21.1 Implement workflow CRUD endpoints
     - Implement GET /api/v1/workflows (Administrator only)
     - Implement POST /api/v1/workflows with validation and circular dependency check
     - Implement PUT /api/v1/workflows/:id
@@ -398,19 +398,19 @@ This implementation plan breaks down the development into logically ordered, tes
     - Implement PATCH /api/v1/workflows/:id/toggle for enable/disable
     - _Requirements: 4.1, 4.6_
   
-  - [ ] 21.2 Implement workflow testing and execution history
+  - [x] 21.2 Implement workflow testing and execution history
     - Implement POST /api/v1/workflows/:id/test for dry-run testing
     - Implement GET /api/v1/workflows/:id/executions showing execution history
     - _Requirements: 4.9, 4.10_
 
-- [ ] 22. Workflow management frontend
-  - [ ] 22.1 Build workflow list and detail components
+- [x] 22. Workflow management frontend
+  - [x] 22.1 Build workflow list and detail components
     - Create WorkflowManagementPage displaying all workflow rules
     - Build WorkflowCard component with enable/disable toggle
     - Display trigger type and action count
     - _Requirements: 4.10, 12.1_
   
-  - [ ] 22.2 Create workflow rule form
+  - [x] 22.2 Create workflow rule form
     - Build WorkflowForm component with trigger type selection
     - Build dynamic trigger config inputs based on trigger type
     - Build dynamic action builder with multiple action types
@@ -418,13 +418,13 @@ This implementation plan breaks down the development into logically ordered, tes
     - Display Croatian labels and validation errors
     - _Requirements: 4.1, 4.2, 4.3, 12.1_
   
-  - [ ] 22.3 Build workflow testing UI
+  - [x] 22.3 Build workflow testing UI
     - Add "Test Workflow" button in workflow detail view
     - Display test results with executed actions log
     - Show success/failure status in Croatian
     - _Requirements: 4.9_
 
-- [ ] 23. Checkpoint - Workflow automation complete
+- [x] 23. Checkpoint - Workflow automation complete
   - Test creating workflow rule with ticket_created trigger
   - Verify workflow executes when trigger condition met
   - Test each action type (notification, status update, assignment, announcement)
@@ -435,41 +435,41 @@ This implementation plan breaks down the development into logically ordered, tes
 
 ### Phase 8: External API Integration
 
-- [ ] 24. External service integration
-  - [ ] 24.1 Implement GitHub Status API integration
+- [x] 24. External service integration
+  - [x] 24.1 Implement GitHub Status API integration
     - Create GitHubStatusService class fetching from githubstatus.com API
     - Parse JSON response extracting status indicator and description
     - Handle API errors gracefully with fallback messages in Croatian
     - _Requirements: 7.1, 7.2, 7.3_
   
-  - [ ] 24.2 Implement external service caching
+  - [x] 24.2 Implement external service caching
     - Create ExternalServiceManager with 5-minute cache TTL
     - Store cached status in external_service_status table
     - Return cached data when available and not expired
     - _Requirements: 7.4_
   
-  - [ ] 24.3 Implement external service polling
+  - [x] 24.3 Implement external service polling
     - Create scheduled poller running every 5 minutes
     - Update cache with fresh data
     - Trigger workflow engine events on status changes
     - Log all API interactions for monitoring
     - _Requirements: 7.6, 7.10_
   
-  - [ ] 24.4 Create external service API endpoint
+  - [x] 24.4 Create external service API endpoint
     - Implement GET /api/v1/external/status returning all external service statuses
     - Validate API responses before processing
     - Handle unavailable services with cached or default values
     - _Requirements: 7.5, 7.7, 7.8, 7.9_
 
-- [ ] 25. External service frontend
-  - [ ] 25.1 Build external service status widget
+- [x] 25. External service frontend
+  - [x] 25.1 Build external service status widget
     - Create ExternalServiceStatus component for dashboard
     - Display service name, status indicator, last checked time
     - Use color coding for operational/degraded/down statuses
     - Format timestamps in Croatian locale
     - _Requirements: 6.4, 12.2_
 
-- [ ] 26. Checkpoint - External integration complete
+- [x] 26. Checkpoint - External integration complete
   - Verify GitHub Status API fetches correctly
   - Test caching behavior (no API call within 5 minutes)
   - Verify graceful error handling when API unavailable
@@ -478,8 +478,8 @@ This implementation plan breaks down the development into logically ordered, tes
 
 ### Phase 9: UI Components & Layout
 
-- [ ] 27. Common UI components
-  - [ ] 27.1 Build reusable form components
+- [x] 27. Common UI components
+  - [x] 27.1 Build reusable form components
     - Create Button component with primary, secondary, outline variants
     - Create Input component with validation error display
     - Create Select component for dropdowns
@@ -487,7 +487,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - All components use Croatian labels
     - _Requirements: 12.6, 15.2_
   
-  - [ ] 27.2 Build feedback components
+  - [x] 27.2 Build feedback components
     - Create Modal component with overlay and close button
     - Create Notification toast component for success/error messages
     - Create LoadingSkeleton component for loading states
@@ -495,15 +495,15 @@ This implementation plan breaks down the development into logically ordered, tes
     - Display all messages in Croatian
     - _Requirements: 14.5, 14.6, 14.7, 15.7, 15.8, 20.5_
   
-  - [ ] 27.3 Build data display components
+  - [x] 27.3 Build data display components
     - Create Card component with hover effects
     - Create Badge component for status indicators
     - Create Pagination component
     - Create Table component with sorting
     - _Requirements: 14.8, 14.9_
 
-- [ ] 28. Layout components
-  - [ ] 28.1 Build main app layout
+- [x] 28. Layout components
+  - [x] 28.1 Build main app layout
     - Create AppLayout component with navbar, sidebar, and content area
     - Create Navbar component with user menu and logout button
     - Create Sidebar component with navigation links based on user role
@@ -511,7 +511,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - All navigation labels in Croatian
     - _Requirements: 12.1, 12.7, 13.5_
   
-  - [ ] 28.2 Implement responsive design
+  - [x] 28.2 Implement responsive design
     - Add responsive breakpoints for mobile (375px), tablet (768px), desktop (1920px)
     - Switch to mobile layout below 768px width
     - Stack form fields vertically on mobile
@@ -519,7 +519,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Prevent horizontal scrolling
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.6, 13.7, 13.9_
 
-- [ ] 29. Checkpoint - UI components complete
+- [x] 29. Checkpoint - UI components complete
   - Verify all components follow design system (colors, spacing, typography)
   - Test responsive design on mobile, tablet, desktop sizes
   - Verify mobile navigation works correctly
@@ -528,36 +528,36 @@ This implementation plan breaks down the development into logically ordered, tes
 
 ### Phase 10: Croatian Localization
 
-- [ ] 30. Implement i18n system
-  - [ ] 30.1 Create Croatian translation file
+- [x] 30. Implement i18n system
+  - [x] 30.1 Create Croatian translation file
     - Create locales/hr.json with all UI text translations
     - Include auth, navigation, tickets, announcements, assets, workflows, users sections
     - Include common terms (save, cancel, delete, edit, create, search, filter, loading, error, success)
     - Include validation error messages
     - _Requirements: 12.1, 12.4, 12.5, 12.6, 12.7, 12.8_
   
-  - [ ] 30.2 Build translation context and hook
+  - [x] 30.2 Build translation context and hook
     - Create TranslationProvider context
     - Create useTranslation hook with t() function
     - Support nested key lookup (e.g., "auth.login")
     - _Requirements: 12.1_
   
-  - [ ] 30.3 Implement Croatian date formatting
+  - [x] 30.3 Implement Croatian date formatting
     - Create dateFormatter utility using date-fns with Croatian locale
     - Implement formatDate (dd.MM.yyyy), formatTime (HH:mm), formatDateTime functions
     - Implement formatRelativeTime for "prije X sati" format
     - Apply throughout all components displaying dates
     - _Requirements: 12.2, 12.3, 12.9_
 
-- [ ] 31. Apply localization throughout UI
-  - [ ] 31.1 Localize all pages and components
+- [x] 31. Apply localization throughout UI
+  - [x] 31.1 Localize all pages and components
     - Replace all hardcoded English text with t() function calls
     - Verify all form labels, buttons, navigation use Croatian
     - Verify all validation errors display in Croatian
     - Verify all notifications display in Croatian
     - _Requirements: 12.1, 12.4, 12.5, 12.6, 12.7, 12.8_
 
-- [ ] 32. Checkpoint - Localization complete
+- [x] 32. Checkpoint - Localization complete
   - Verify all UI text is in Croatian
   - Verify dates format as dd.MM.yyyy
   - Verify times format as HH:mm (24-hour)
@@ -567,21 +567,21 @@ This implementation plan breaks down the development into logically ordered, tes
 
 ### Phase 11: Advanced Features & Polish
 
-- [ ] 33. Activity logging and audit trail
-  - [ ] 33.1 Implement audit logging middleware
+- [x] 33. Activity logging and audit trail
+  - [x] 33.1 Implement audit logging middleware
     - Create auditLogger middleware capturing user actions
     - Log authentication attempts, role changes, ticket status changes, workflow executions
     - Store timestamp, user identity, action type, affected resource, result
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
   
-  - [ ] 33.2 Create audit log viewing API and UI
+  - [x] 33.2 Create audit log viewing API and UI
     - Implement GET /api/v1/audit-logs with filtering by date, user, action type (Administrator only)
     - Create AuditLogPage displaying audit entries in reverse chronological order
     - Display all fields in Croatian
     - _Requirements: 16.7, 16.8, 16.9_
 
-- [ ] 34. Error handling and validation
-  - [ ] 34.1 Implement comprehensive backend error handling
+- [x] 34. Error handling and validation
+  - [x] 34.1 Implement comprehensive backend error handling
     - Create global error handler middleware
     - Map errors to appropriate HTTP status codes
     - Return structured error responses with Croatian messages
@@ -589,7 +589,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Distinguish client errors (4xx) from server errors (5xx)
     - _Requirements: 20.3, 20.4, 20.7, 20.8, 20.10_
   
-  - [ ] 34.2 Implement frontend error handling
+  - [x] 34.2 Implement frontend error handling
     - Add error states to all API requests
     - Display field-specific validation errors
     - Display network error messages in Croatian
@@ -597,7 +597,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Never expose technical details to users
     - _Requirements: 20.1, 20.2, 20.5, 20.6, 20.7_
   
-  - [ ] 34.3 Add input validation everywhere
+  - [x] 34.3 Add input validation everywhere
     - Validate all API request bodies on server with express-validator
     - Use Zod schemas for frontend form validation
     - Sanitize inputs to prevent SQL injection
@@ -605,21 +605,21 @@ This implementation plan breaks down the development into logically ordered, tes
     - Return validation errors with field names in Croatian
     - _Requirements: 9.6, 11.1, 11.2, 11.3, 20.1_
 
-- [ ] 35. Security hardening
-  - [ ] 35.1 Implement rate limiting
+- [x] 35. Security hardening
+  - [x] 35.1 Implement rate limiting
     - Add rate limiter to authentication endpoints (5 requests per 15 minutes)
     - Add rate limiter to general API endpoints (100 requests per 15 minutes)
     - Return Croatian error message when rate limit exceeded
     - _Requirements: 11.6_
   
-  - [ ] 35.2 Enhance authentication security
+  - [x] 35.2 Enhance authentication security
     - Implement password complexity validation on registration
     - Hash all passwords with bcrypt SALT_ROUNDS=12
     - Implement session expiry after 24 hours
     - Validate JWT signatures on all protected requests
     - _Requirements: 1.3, 11.5, 11.7, 11.11_
   
-  - [ ] 35.3 Implement security best practices
+  - [x] 35.3 Implement security best practices
     - Use parameterized queries for all database operations
     - Sanitize all user-generated content before display
     - Enforce HTTPS in production configuration
@@ -627,22 +627,22 @@ This implementation plan breaks down the development into logically ordered, tes
     - Log all security-relevant events to audit log
     - _Requirements: 11.2, 11.3, 11.4, 11.8, 11.9_
 
-- [ ] 36. Performance optimization
-  - [ ] 36.1 Optimize frontend performance
+- [x] 36. Performance optimization
+  - [x] 36.1 Optimize frontend performance
     - Implement code splitting for routes with React.lazy
     - Memoize expensive components with React.memo
     - Debounce search inputs with useDebounce hook
     - Lazy load images in announcements
     - _Requirements: 6.10, 17.4_
   
-  - [ ] 36.2 Optimize backend performance
+  - [x] 36.2 Optimize backend performance
     - Add database indexes to all frequently queried columns (already in migrations)
     - Implement query optimization (select specific columns, avoid N+1)
     - Cache dashboard statistics for 30 seconds
     - Use connection pooling for database
     - _Requirements: 10.10_
 
-- [ ] 37. Checkpoint - Advanced features complete
+- [x] 37. Checkpoint - Advanced features complete
   - Test audit log captures all specified actions
   - Verify error handling displays Croatian messages
   - Test rate limiting on authentication endpoints
@@ -652,8 +652,8 @@ This implementation plan breaks down the development into logically ordered, tes
 
 ### Phase 12: Documentation & Demo Preparation
 
-- [ ] 38. Create seed data for demonstration
-  - [ ] 38.1 Write seed.sql with Croatian demo data
+- [x] 38. Create seed data for demonstration
+  - [x] 38.1 Write seed.sql with Croatian demo data
     - Create 5 demo users (1 Administrator, 1 Tehničar, 3 Registrirani_Korisnik)
     - Create 10 demo tickets in various statuses with Croatian titles/descriptions
     - Create 5 demo announcements with Croatian content
@@ -662,7 +662,7 @@ This implementation plan breaks down the development into logically ordered, tes
     - Create demo announcement categories
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6_
   
-  - [ ] 38.2 Create 25-minute demo workflow guide
+  - [-] 38.2 Create 25-minute demo workflow guide
     - Document step-by-step demo script covering all roles
     - Include Registrirani_Korisnik workflow (create ticket, view own tickets, add comment)
     - Include Tehničar workflow (assign ticket, change status, create announcement, manage assets)
@@ -670,26 +670,26 @@ This implementation plan breaks down the development into logically ordered, tes
     - Include mobile responsive demonstration
     - _Requirements: 19.7, 19.9_
 
-- [ ] 39. Complete documentation
-  - [ ] 39.1 Write API documentation
+- [x] 39. Complete documentation
+  - [x] 39.1 Write API documentation
     - Document all REST API endpoints in docs/API.md
     - Include request/response formats, authentication requirements, error codes
     - Document all query parameters for filtering
     - _Requirements: 9.10, 18.1, 18.6_
   
-  - [ ] 39.2 Write database documentation
+  - [x] 39.2 Write database documentation
     - Document all database tables in docs/DATABASE.md
     - Include column descriptions, data types, foreign keys
     - Add entity-relationship diagram or table descriptions
     - _Requirements: 18.2, 18.7_
   
-  - [ ] 39.3 Write external API documentation
+  - [x] 39.3 Write external API documentation
     - Document GitHub Status API integration in docs/EXTERNAL_API.md
     - Include API endpoints, authentication, error handling
     - Document caching strategy
     - _Requirements: 18.3, 18.8_
   
-  - [ ] 39.4 Write installation guide
+  - [x] 39.4 Write installation guide
     - Document prerequisites in docs/INSTALLATION.md
     - Include environment variable setup
     - Document database migration steps
@@ -697,14 +697,14 @@ This implementation plan breaks down the development into logically ordered, tes
     - Include deployment instructions
     - _Requirements: 18.4, 18.9, 19.9_
   
-  - [ ] 39.5 Write user guide
+  - [x] 39.5 Write user guide
     - Document user workflows in docs/USER_GUIDE.md for each role
     - Include screenshots or descriptions of key features
     - Document common tasks (create ticket, publish announcement, etc.)
     - _Requirements: 18.5, 18.10_
 
-- [ ] 40. Final testing and demo preparation
-  - [ ] 40.1 End-to-end testing
+- [x] 40. Final testing and demo preparation
+  - [x] 40.1 End-to-end testing
     - Test complete user registration and login flow
     - Test ticket creation, assignment, status change workflow
     - Test announcement creation and publishing workflow
@@ -712,14 +712,14 @@ This implementation plan breaks down the development into logically ordered, tes
     - Test mobile responsive layout
     - _Requirements: 13.1-13.10, 19.7_
   
-  - [ ] 40.2 Demo rehearsal
+  - [x] 40.2 Demo rehearsal
     - Load seed data
     - Walk through 25-minute demo script
     - Verify all features demonstrated work smoothly
     - Time each section to ensure 25-minute target
     - _Requirements: 19.7, 19.8_
 
-- [ ] 41. Final checkpoint - Project complete
+- [x] 41. Final checkpoint - Project complete
   - Verify all requirements are implemented
   - Verify all documentation is complete
   - Verify seed data loads correctly

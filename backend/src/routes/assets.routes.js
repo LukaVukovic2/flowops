@@ -13,6 +13,23 @@ import * as assetsController from '../controllers/assets.controller.js';
 const router = express.Router();
 
 /**
+ * GET /api/v1/assets/my-assets
+ * Get assets assigned to the current user
+ * Access: All authenticated users
+ * Note: Must be before /:id route to avoid matching "my-assets" as an ID
+ */
+router.get(
+  '/my-assets',
+  authMiddleware,
+  [
+    query('page').optional().isInt({ min: 1 }).withMessage('Nevažeći broj stranice'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Nevažeće ograničenje'),
+  ],
+  validate,
+  assetsController.getMyAssets
+);
+
+/**
  * GET /api/v1/assets
  * Get assets with filtering and pagination
  * Access: Tehničar, Administrator
@@ -99,6 +116,17 @@ router.post(
       .trim()
       .isString()
       .withMessage('Bilješke moraju biti tekst'),
+    body('assignedTo')
+      .optional()
+      .custom((value) => {
+        if (value === null || value === '') return true;
+        // Basic UUID v4 format check
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(value)) {
+          throw new Error('Nevažeći ID korisnika');
+        }
+        return true;
+      }),
   ],
   validate,
   assetsController.createAsset
@@ -179,6 +207,17 @@ router.put(
       .trim()
       .isString()
       .withMessage('Bilješke moraju biti tekst'),
+    body('assignedTo')
+      .optional()
+      .custom((value) => {
+        if (value === null || value === '') return true;
+        // Basic UUID v4 format check
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(value)) {
+          throw new Error('Nevažeći ID korisnika');
+        }
+        return true;
+      }),
   ],
   validate,
   assetsController.updateAsset

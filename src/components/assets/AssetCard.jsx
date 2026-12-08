@@ -1,107 +1,130 @@
 /**
- * AssetCard component for displaying individual asset in list view
- * Requirements: 8.9
+ * AssetCard Component
+ * Card display for asset with type, status, and key information
+ * Requirements: 8.8, 8.9, 12.2
  */
 
-import React from 'react';
-import { MapPin, Calendar, Package } from 'lucide-react';
-import AssetTypeBadge from './AssetTypeBadge';
-import AssetStatusBadge from './AssetStatusBadge';
-import { formatDate } from '../../utils/dateFormatter';
+import React, { memo } from 'react';
+import { Package, MapPin, Calendar, Hash, User } from 'lucide-react';
+import { formatDate } from '../../utils/dateFormatter.js';
+import Badge from '../common/Badge.jsx';
 
-const AssetCard = ({ asset, onClick }) => {
+const AssetCard = memo(({ asset, onClick, showActions = true }) => {
   const {
     id,
     name,
     type,
     status,
-    serialNumber,
+    location,
+    serial_number,
+    warranty_expiry,
     model,
     manufacturer,
-    location,
-    purchaseDate,
-    warrantyExpiry
+    assigned_to_user
   } = asset;
 
-  // Check if warranty is expired or expiring soon
-  const isWarrantyExpiringSoon = warrantyExpiry && 
-    new Date(warrantyExpiry) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-  const isWarrantyExpired = warrantyExpiry && 
-    new Date(warrantyExpiry) < new Date();
+  // Map status to badge variant
+  const statusVariant = {
+    'Active': 'success',
+    'Inactive': 'default',
+    'Maintenance': 'warning',
+    'Retired': 'danger'
+  }[status] || 'default';
+
+  // Map type to badge color
+  const typeVariant = {
+    'Hardware': 'info',
+    'Software': 'success',
+    'Network': 'warning',
+    'Peripheral': 'default'
+  }[type] || 'default';
+
+  // Check if warranty is expiring soon or expired
+  const warrantyStatus = warranty_expiry ? (() => {
+    const expiryDate = new Date(warranty_expiry);
+    const today = new Date();
+    const daysUntilExpiry = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+    
+    if (daysUntilExpiry < 0) return { text: 'Istekla', variant: 'danger' };
+    if (daysUntilExpiry <= 30) return { text: 'Uskoro ističe', variant: 'warning' };
+    return { text: 'Aktivna', variant: 'success' };
+  })() : null;
 
   return (
-    <div
-      onClick={onClick}
-      className="bg-gray-800 border border-gray-700 rounded-lg p-4 hover:border-blue-500 transition-colors cursor-pointer"
+    <article 
+      className="bg-gray-800 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow cursor-pointer border border-gray-700 hover:border-blue-500"
+      onClick={() => onClick?.(asset)}
     >
-      {/* Header with name and badges */}
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <h3 className="text-lg font-medium text-white flex-1 line-clamp-2">
+      <div className="p-6">
+        {/* Header with badges */}
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={typeVariant}>{type}</Badge>
+            <Badge variant={statusVariant}>{status}</Badge>
+          </div>
+          
+          {warrantyStatus && (
+            <Badge variant={warrantyStatus.variant} size="small">
+              {warrantyStatus.text}
+            </Badge>
+          )}
+        </div>
+
+        {/* Asset Name */}
+        <h3 className="text-xl font-semibold text-white mb-2 hover:text-blue-400 transition-colors">
           {name}
         </h3>
-        <div className="flex flex-col gap-1">
-          <AssetTypeBadge type={type} />
-          <AssetStatusBadge status={status} />
+
+        {/* Model & Manufacturer */}
+        {(model || manufacturer) && (
+          <p className="text-gray-400 text-sm mb-4">
+            {manufacturer && <span className="font-medium">{manufacturer}</span>}
+            {manufacturer && model && <span> - </span>}
+            {model && <span>{model}</span>}
+          </p>
+        )}
+
+        {/* Asset Details */}
+        <div className="space-y-2 text-sm text-gray-300">
+          {/* Assigned User */}
+          {assigned_to_user && (
+            <div className="flex items-center gap-2">
+              <User size={16} className="text-gray-500 flex-shrink-0" />
+              <span className="truncate">
+                {assigned_to_user.first_name} {assigned_to_user.last_name}
+              </span>
+            </div>
+          )}
+
+          {/* Location */}
+          {location && (
+            <div className="flex items-center gap-2">
+              <MapPin size={16} className="text-gray-500 flex-shrink-0" />
+              <span className="truncate">{location}</span>
+            </div>
+          )}
+
+          {/* Serial Number */}
+          {serial_number && (
+            <div className="flex items-center gap-2">
+              <Hash size={16} className="text-gray-500 flex-shrink-0" />
+              <span className="truncate font-mono text-xs">{serial_number}</span>
+            </div>
+          )}
+
+          {/* Warranty Expiry */}
+          {warranty_expiry && (
+            <div className="flex items-center gap-2">
+              <Calendar size={16} className="text-gray-500 flex-shrink-0" />
+              <span>Garancija do: {formatDate(warranty_expiry)}</span>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Asset details */}
-      <div className="space-y-2 text-sm text-gray-400">
-        {/* Manufacturer and Model */}
-        {(manufacturer || model) && (
-          <div className="flex items-center gap-2">
-            <Package size={14} />
-            <span>
-              {manufacturer && model ? `${manufacturer} ${model}` : manufacturer || model}
-            </span>
-          </div>
-        )}
-
-        {/* Serial Number */}
-        {serialNumber && (
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs bg-gray-700 px-2 py-0.5 rounded">
-              SN: {serialNumber}
-            </span>
-          </div>
-        )}
-
-        {/* Location */}
-        {location && (
-          <div className="flex items-center gap-2">
-            <MapPin size={14} />
-            <span>{location}</span>
-          </div>
-        )}
-
-        {/* Purchase Date */}
-        {purchaseDate && (
-          <div className="flex items-center gap-2">
-            <Calendar size={14} />
-            <span>Kupljeno: {formatDate(purchaseDate)}</span>
-          </div>
-        )}
-
-        {/* Warranty */}
-        {warrantyExpiry && (
-          <div className="flex items-center gap-2">
-            <Calendar size={14} />
-            <span className={
-              isWarrantyExpired 
-                ? 'text-red-400' 
-                : isWarrantyExpiringSoon 
-                  ? 'text-yellow-400' 
-                  : ''
-            }>
-              Garancija: {formatDate(warrantyExpiry)}
-              {isWarrantyExpired && ' (istekla)'}
-              {!isWarrantyExpired && isWarrantyExpiringSoon && ' (uskoro ističe)'}
-            </span>
-          </div>
-        )}
-      </div>
-    </div>
+    </article>
   );
-};
+});
+
+AssetCard.displayName = 'AssetCard';
 
 export default AssetCard;

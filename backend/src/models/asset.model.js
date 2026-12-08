@@ -2,9 +2,10 @@
  * Asset Model
  * Data access layer for IT asset management
  * Requirements: 8.1, 8.2, 8.3
+ * Performance optimizations: Requirement 36.2
  */
 
-import supabase from '../config/database.js';
+import supabase, { timedQuery } from '../config/database.js';
 
 // Valid enum values from database schema
 const VALID_TYPES = ['Hardware', 'Software', 'Network', 'Peripheral'];
@@ -37,6 +38,7 @@ export async function createAsset(assetData) {
     purchaseDate,
     warrantyExpiry,
     notes,
+    assignedTo,
   } = assetData;
 
   // Validate required fields
@@ -68,9 +70,13 @@ export async function createAsset(assetData) {
         purchase_date: purchaseDate || null,
         warranty_expiry: warrantyExpiry || null,
         notes: notes || null,
+        assigned_to: assignedTo || null,
       },
     ])
-    .select()
+    .select(`
+      *,
+      assigned_to_user:users!assets_assigned_to_fkey(id, email, first_name, last_name, role)
+    `)
     .single();
 
   if (error) {
@@ -86,9 +92,15 @@ export async function createAsset(assetData) {
  * @returns {Promise<Object|null>} Asset or null if not found
  */
 export async function getAssetById(assetId) {
+  // Optimized: Select only necessary columns to reduce data transfer
   const { data, error } = await supabase
     .from('assets')
-    .select('*')
+    .select(`
+      id, name, type, status, serial_number, model, manufacturer,
+      location, purchase_date, warranty_expiry, notes, assigned_to,
+      created_at, updated_at,
+      assigned_to_user:users!assets_assigned_to_fkey(id, email, first_name, last_name, role)
+    `)
     .eq('id', assetId)
     .single();
 
@@ -105,6 +117,7 @@ export async function getAssetById(assetId) {
 
 /**
  * Get assets with filtering and pagination
+ * Performance optimized: Uses timedQuery for monitoring
  * @param {Object} filters - Filter parameters
  * @param {string} filters.type - Filter by type (optional)
  * @param {string} filters.status - Filter by status (optional)
@@ -118,54 +131,67 @@ export async function getAssets(filters = {}) {
     type,
     status,
     location,
+    assignedTo,
     page = 1,
     limit = 20,
   } = filters;
 
-  let query = supabase
-    .from('assets')
-    .select('*', { count: 'exact' });
+  return timedQuery('getAssets', async () => {
+    // Optimized: Select only necessary columns to reduce data transfer
+    let query = supabase
+      .from('assets')
+      .select(`
+      id, name, type, status, serial_number, model, manufacturer,
+      location, purchase_date, warranty_expiry, notes, assigned_to,
+      created_at, updated_at,
+      assigned_to_user:users!assets_assigned_to_fkey(id, email, first_name, last_name, role)
+    `, { count: 'exact' });
 
-  // Apply filters
-  if (type) {
-    // Validate type if provided
-    if (!VALID_TYPES.includes(type)) {
-      throw new Error(`Invalid asset type filter: ${type}. Must be one of: ${VALID_TYPES.join(', ')}`);
+    // Apply filters
+    if (type) {
+      // Validate type if provided
+      if (!VALID_TYPES.includes(type)) {
+        throw new Error(`Invalid asset type filter: ${type}. Must be one of: ${VALID_TYPES.join(', ')}`);
+      }
+      query = query.eq('type', type);
     }
-    query = query.eq('type', type);
-  }
 
-  if (status) {
-    // Validate status if provided
-    if (!VALID_STATUSES.includes(status)) {
-      throw new Error(`Invalid asset status filter: ${status}. Must be one of: ${VALID_STATUSES.join(', ')}`);
+    if (status) {
+      // Validate status if provided
+      if (!VALID_STATUSES.includes(status)) {
+        throw new Error(`Invalid asset status filter: ${status}. Must be one of: ${VALID_STATUSES.join(', ')}`);
+      }
+      query = query.eq('status', status);
     }
-    query = query.eq('status', status);
-  }
 
-  if (location) {
-    query = query.ilike('location', `%${location}%`);
-  }
+    if (location) {
+      query = query.ilike('location', `%${location}%`);
+    }
 
-  // Apply pagination
-  const offset = (page - 1) * limit;
-  query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
+    if (assignedTo) {
+      query = query.eq('assigned_to', assignedTo);
+    }
 
-  const { data, error, count } = await query;
+    // Apply pagination
+    const offset = (page - 1) * limit;
+    query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
 
-  if (error) {
-    throw new Error(`Failed to get assets: ${error.message}`);
-  }
+    const { data, error, count } = await query;
 
-  return {
-    assets: data,
-    pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
-      total: count,
-      totalPages: Math.ceil(count / limit),
-    },
-  };
+    if (error) {
+      throw new Error(`Failed to get assets: ${error.message}`);
+    }
+
+    return {
+      assets: data,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total: count,
+        totalPages: Math.ceil(count / limit),
+      },
+    };
+  });
 }
 
 /**
@@ -187,6 +213,7 @@ export async function updateAsset(assetId, updates) {
     'purchase_date',
     'warranty_expiry',
     'notes',
+    'assigned_to',
   ];
 
   const updateData = {};
@@ -221,7 +248,10 @@ export async function updateAsset(assetId, updates) {
     .from('assets')
     .update(updateData)
     .eq('id', assetId)
-    .select()
+    .select(`
+      *,
+      assigned_to_user:users!assets_assigned_to_fkey(id, email, first_name, last_name, role)
+    `)
     .single();
 
   if (error) {

@@ -5,7 +5,9 @@
  */
 
 import express from 'express';
+import { body, param, query } from 'express-validator';
 import { authMiddleware, requireRole, optionalAuthMiddleware } from '../middleware/auth.js';
+import { validate } from '../middleware/validation.js';
 import {
   getAnnouncementsList,
   getAnnouncementByIdHandler,
@@ -46,6 +48,24 @@ router.post(
   '/categories',
   authMiddleware,
   requireRole('Administrator'),
+  [
+    body('name')
+      .trim()
+      .notEmpty()
+      .withMessage('Naziv kategorije je obavezan')
+      .isLength({ max: 100 })
+      .withMessage('Naziv ne smije biti duži od 100 znakova'),
+    body('description')
+      .optional()
+      .trim()
+      .isString()
+      .withMessage('Opis mora biti tekst'),
+    body('color')
+      .optional()
+      .matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
+      .withMessage('Boja mora biti u hex formatu (npr. #3B82F6)'),
+  ],
+  validate,
   createAnnouncementCategory
 );
 
@@ -54,7 +74,12 @@ router.post(
  * Get specific category by ID
  * Access: Public
  */
-router.get('/categories/:id', getCategoryByIdHandler);
+router.get(
+  '/categories/:id',
+  [param('id').isUUID().withMessage('Nevažeći ID kategorije')],
+  validate,
+  getCategoryByIdHandler
+);
 
 /**
  * PUT /api/v1/announcements/categories/:id
@@ -65,6 +90,26 @@ router.put(
   '/categories/:id',
   authMiddleware,
   requireRole('Administrator'),
+  [
+    param('id').isUUID().withMessage('Nevažeći ID kategorije'),
+    body('name')
+      .optional()
+      .trim()
+      .notEmpty()
+      .withMessage('Naziv ne smije biti prazan')
+      .isLength({ max: 100 })
+      .withMessage('Naziv ne smije biti duži od 100 znakova'),
+    body('description')
+      .optional()
+      .trim()
+      .isString()
+      .withMessage('Opis mora biti tekst'),
+    body('color')
+      .optional()
+      .matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
+      .withMessage('Boja mora biti u hex formatu (npr. #3B82F6)'),
+  ],
+  validate,
   updateCategoryHandler
 );
 
@@ -78,6 +123,8 @@ router.delete(
   '/categories/:id',
   authMiddleware,
   requireRole('Administrator'),
+  [param('id').isUUID().withMessage('Nevažeći ID kategorije')],
+  validate,
   deleteCategoryHandler
 );
 
@@ -90,7 +137,18 @@ router.delete(
  * - Tehničar/Administrator: All announcements (including unpublished)
  * Requirements: 3.3, 17.2
  */
-router.get('/', optionalAuthMiddleware, getAnnouncementsList);
+router.get(
+  '/',
+  optionalAuthMiddleware,
+  [
+    query('categoryId').optional().isUUID().withMessage('Nevažeći ID kategorije'),
+    query('authorId').optional().isUUID().withMessage('Nevažeći ID autora'),
+    query('page').optional().isInt({ min: 1 }).withMessage('Nevažeći broj stranice'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Nevažeće ograničenje'),
+  ],
+  validate,
+  getAnnouncementsList
+);
 
 /**
  * POST /api/v1/announcements
@@ -102,6 +160,48 @@ router.post(
   '/',
   authMiddleware,
   requireRole('Tehničar', 'Administrator'),
+  [
+    body('title')
+      .trim()
+      .notEmpty()
+      .withMessage('Naslov je obavezan')
+      .isLength({ max: 255 })
+      .withMessage('Naslov ne smije biti duži od 255 znakova'),
+    body('content')
+      .trim()
+      .notEmpty()
+      .withMessage('Sadržaj je obavezan'),
+    body('categoryId')
+      .optional({ nullable: true, checkFalsy: true })
+      .custom((value) => {
+        // Allow null, undefined, or empty string
+        if (!value || value === '' || value === null) {
+          return true;
+        }
+        // Otherwise must be a valid UUID
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(value)) {
+          throw new Error('Nevažeći ID kategorije');
+        }
+        return true;
+      }),
+    body('imageUrl')
+      .optional({ nullable: true, checkFalsy: true })
+      .custom((value) => {
+        // Allow null, undefined, or empty string
+        if (!value || value === '' || value === null) {
+          return true;
+        }
+        // Otherwise must be a valid URL
+        try {
+          new URL(value);
+          return true;
+        } catch {
+          throw new Error('Nevažeći URL slike');
+        }
+      }),
+  ],
+  validate,
   createAnnouncementHandler
 );
 
@@ -111,7 +211,13 @@ router.post(
  * - Public: Only if published
  * - Tehničar/Administrator: Any announcement
  */
-router.get('/:id', optionalAuthMiddleware, getAnnouncementByIdHandler);
+router.get(
+  '/:id',
+  optionalAuthMiddleware,
+  [param('id').isUUID().withMessage('Nevažeći ID obavijesti')],
+  validate,
+  getAnnouncementByIdHandler
+);
 
 /**
  * PUT /api/v1/announcements/:id
@@ -125,6 +231,51 @@ router.put(
   '/:id',
   authMiddleware,
   requireRole('Tehničar', 'Administrator'),
+  [
+    param('id').isUUID().withMessage('Nevažeći ID obavijesti'),
+    body('title')
+      .optional()
+      .trim()
+      .notEmpty()
+      .withMessage('Naslov ne smije biti prazan')
+      .isLength({ max: 255 })
+      .withMessage('Naslov ne smije biti duži od 255 znakova'),
+    body('content')
+      .optional()
+      .trim()
+      .notEmpty()
+      .withMessage('Sadržaj ne smije biti prazan'),
+    body('categoryId')
+      .optional({ nullable: true, checkFalsy: true })
+      .custom((value) => {
+        // Allow null, undefined, or empty string
+        if (!value || value === '' || value === null) {
+          return true;
+        }
+        // Otherwise must be a valid UUID
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(value)) {
+          throw new Error('Nevažeći ID kategorije');
+        }
+        return true;
+      }),
+    body('imageUrl')
+      .optional({ nullable: true, checkFalsy: true })
+      .custom((value) => {
+        // Allow null, undefined, or empty string
+        if (!value || value === '' || value === null) {
+          return true;
+        }
+        // Otherwise must be a valid URL
+        try {
+          new URL(value);
+          return true;
+        } catch {
+          throw new Error('Nevažeći URL slike');
+        }
+      }),
+  ],
+  validate,
   updateAnnouncementHandler
 );
 
@@ -138,6 +289,15 @@ router.patch(
   '/:id/publish',
   authMiddleware,
   requireRole('Tehničar', 'Administrator'),
+  [
+    param('id').isUUID().withMessage('Nevažeći ID obavijesti'),
+    body('isPublished')
+      .notEmpty()
+      .withMessage('isPublished je obavezan')
+      .isBoolean()
+      .withMessage('isPublished mora biti boolean vrijednost'),
+  ],
+  validate,
   publishAnnouncementHandler
 );
 
@@ -153,6 +313,8 @@ router.delete(
   '/:id',
   authMiddleware,
   requireRole('Tehničar', 'Administrator'),
+  [param('id').isUUID().withMessage('Nevažeći ID obavijesti')],
+  validate,
   deleteAnnouncementHandler
 );
 

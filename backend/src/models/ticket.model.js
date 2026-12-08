@@ -2,9 +2,10 @@
  * Ticket Model
  * Data access layer for ticket management
  * Requirements: 2.1, 2.6, 2.7
+ * Performance optimizations: Requirement 36.2
  */
 
-import supabase from '../config/database.js';
+import supabase, { batchQueries, timedQuery } from '../config/database.js';
 
 /**
  * Create a new ticket
@@ -34,7 +35,13 @@ export async function createTicket(ticketData) {
         asset_id: assetId || null,
       },
     ])
-    .select()
+    .select(`
+      id, title, description, status, priority, 
+      creator_id, assignee_id, asset_id,
+      created_at, updated_at, resolved_at, closed_at,
+      creator:users!tickets_creator_id_fkey(id, email, first_name, last_name, role),
+      assignee:users!tickets_assignee_id_fkey(id, email, first_name, last_name, role)
+    `)
     .single();
 
   if (error) {
@@ -46,35 +53,42 @@ export async function createTicket(ticketData) {
 
 /**
  * Get ticket by ID
+ * Performance optimized: Uses timedQuery for monitoring
  * @param {string} ticketId - Ticket UUID
  * @returns {Promise<Object|null>} Ticket or null if not found
  */
 export async function getTicketById(ticketId) {
-  const { data, error } = await supabase
-    .from('tickets')
-    .select(
-      `
-      *,
+  return timedQuery('getTicketById', async () => {
+    // Optimized: Select only necessary columns to reduce data transfer
+    const { data, error } = await supabase
+      .from('tickets')
+      .select(
+        `
+      id, title, description, status, priority, 
+      creator_id, assignee_id, asset_id,
+      created_at, updated_at, resolved_at, closed_at,
       creator:users!tickets_creator_id_fkey(id, email, first_name, last_name, role),
       assignee:users!tickets_assignee_id_fkey(id, email, first_name, last_name, role)
     `
-    )
-    .eq('id', ticketId)
-    .single();
+      )
+      .eq('id', ticketId)
+      .single();
 
-  if (error) {
-    if (error.code === 'PGRST116') {
-      // No rows returned
-      return null;
+    if (error) {
+      if (error.code === 'PGRST116') {
+        // No rows returned
+        return null;
+      }
+      throw new Error(`Failed to get ticket: ${error.message}`);
     }
-    throw new Error(`Failed to get ticket: ${error.message}`);
-  }
 
-  return data;
+    return data;
+  });
 }
 
 /**
  * Get tickets with filtering and pagination
+ * Performance optimized: Uses parallel queries and selective column fetching
  * @param {Object} filters - Filter parameters
  * @param {string} filters.status - Filter by status (optional)
  * @param {string} filters.creatorId - Filter by creator (optional)
@@ -96,53 +110,58 @@ export async function getTickets(filters = {}) {
     limit = 20,
   } = filters;
 
-  let query = supabase
-    .from('tickets')
-    .select(
-      `
-      *,
+  return timedQuery('getTickets', async () => {
+    // Optimized: Select only necessary columns to reduce data transfer
+    let query = supabase
+      .from('tickets')
+      .select(
+        `
+      id, title, description, status, priority, 
+      creator_id, assignee_id, asset_id,
+      created_at, updated_at, resolved_at, closed_at,
       creator:users!tickets_creator_id_fkey(id, email, first_name, last_name, role),
       assignee:users!tickets_assignee_id_fkey(id, email, first_name, last_name, role)
     `,
-      { count: 'exact' }
-    );
+        { count: 'exact' }
+      );
 
-  // Apply filters
-  if (status) {
-    query = query.eq('status', status);
-  }
-  if (creatorId) {
-    query = query.eq('creator_id', creatorId);
-  }
-  if (assigneeId) {
-    query = query.eq('assignee_id', assigneeId);
-  }
-  if (fromDate) {
-    query = query.gte('created_at', fromDate);
-  }
-  if (toDate) {
-    query = query.lte('created_at', toDate);
-  }
+    // Apply filters
+    if (status) {
+      query = query.eq('status', status);
+    }
+    if (creatorId) {
+      query = query.eq('creator_id', creatorId);
+    }
+    if (assigneeId) {
+      query = query.eq('assignee_id', assigneeId);
+    }
+    if (fromDate) {
+      query = query.gte('created_at', fromDate);
+    }
+    if (toDate) {
+      query = query.lte('created_at', toDate);
+    }
 
-  // Apply pagination
-  const offset = (page - 1) * limit;
-  query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
+    // Apply pagination
+    const offset = (page - 1) * limit;
+    query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
 
-  const { data, error, count } = await query;
+    const { data, error, count } = await query;
 
-  if (error) {
-    throw new Error(`Failed to get tickets: ${error.message}`);
-  }
+    if (error) {
+      throw new Error(`Failed to get tickets: ${error.message}`);
+    }
 
-  return {
-    tickets: data,
-    pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
-      total: count,
-      totalPages: Math.ceil(count / limit),
-    },
-  };
+    return {
+      tickets: data,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total: count,
+        totalPages: Math.ceil(count / limit),
+      },
+    };
+  });
 }
 
 /**
@@ -242,11 +261,14 @@ export async function deleteTicket(ticketId) {
 export async function getTicketsByAssetId(assetId, options = {}) {
   const { page = 1, limit = 20 } = options;
 
+  // Optimized: Select only necessary columns to reduce data transfer
   let query = supabase
     .from('tickets')
     .select(
       `
-      *,
+      id, title, description, status, priority, 
+      creator_id, assignee_id, asset_id,
+      created_at, updated_at, resolved_at, closed_at,
       creator:users!tickets_creator_id_fkey(id, email, first_name, last_name, role),
       assignee:users!tickets_assignee_id_fkey(id, email, first_name, last_name, role)
     `,

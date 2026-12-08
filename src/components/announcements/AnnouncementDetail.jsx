@@ -6,16 +6,19 @@
 
 import React, { useState, useEffect } from 'react';
 import { Calendar, User, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
+import { useTranslation } from '../../context/TranslationContext';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
 import Modal from '../common/Modal';
 import LoadingSkeleton from '../common/LoadingSkeleton';
+import LazyImage from '../common/LazyImage';
 import { formatDateTime } from '../../utils/dateFormatter';
 import { getAnnouncementById, deleteAnnouncement, publishAnnouncement } from '../../services/announcementService';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { useNotification } from '../../context/NotificationContext';
 
 const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdit }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { showSuccess, showError } = useNotification();
   const [announcement, setAnnouncement] = useState(null);
@@ -36,7 +39,7 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
       const data = await getAnnouncementById(announcementId);
       setAnnouncement(data);
     } catch (err) {
-      setError(err.response?.data?.message || 'Greška pri učitavanju objave');
+      setError(err.response?.data?.message || t('announcements.loadError'));
       console.error('Failed to load announcement:', err);
     } finally {
       setLoading(false);
@@ -47,11 +50,11 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
     try {
       setDeleting(true);
       await deleteAnnouncement(announcementId);
-      showSuccess('Objava je uspješno obrisana');
+      showSuccess(t('announcements.deleteSuccess'));
       onDelete?.(announcementId);
       onClose?.();
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Greška pri brisanju objave';
+      const errorMessage = err.response?.data?.message || t('announcements.deleteError');
       setError(errorMessage);
       showError(errorMessage);
       console.error('Failed to delete announcement:', err);
@@ -64,19 +67,19 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
   const handlePublishToggle = async () => {
     try {
       setPublishing(true);
-      const newPublishStatus = !announcement.isPublished;
+      const newPublishStatus = !announcement.is_published;
       const updatedAnnouncement = await publishAnnouncement(announcementId, newPublishStatus);
       setAnnouncement(updatedAnnouncement);
       onUpdate?.(updatedAnnouncement);
       
       // Show success notification based on action
       if (newPublishStatus) {
-        showSuccess('Objava je uspješno objavljena');
+        showSuccess(t('announcements.publishSuccess'));
       } else {
-        showSuccess('Objava je uspješno uklonjena');
+        showSuccess(t('announcements.unpublishSuccess'));
       }
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Greška pri promjeni statusa objave';
+      const errorMessage = err.response?.data?.message || t('announcements.publishError');
       setError(errorMessage);
       showError(errorMessage);
       console.error('Failed to toggle publish status:', err);
@@ -87,10 +90,11 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
 
   // Check permissions
   const canEdit = user?.role === 'Administrator' || 
-    (user?.role === 'Tehničar' && announcement?.authorId === user?.id);
+    (user?.role === 'Tehničar' && announcement?.author_id === user?.userId);
   const canDelete = user?.role === 'Administrator' || 
-    (user?.role === 'Tehničar' && announcement?.authorId === user?.id);
-  const canPublish = user?.role === 'Administrator' || user?.role === 'Tehničar';
+    (user?.role === 'Tehničar' && announcement?.author_id === user?.userId);
+  const canPublish = user?.role === 'Administrator' || 
+    (user?.role === 'Tehničar' && announcement?.author_id === user?.userId);
 
   if (loading) {
     return (
@@ -131,7 +135,7 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
             <Badge variant="default">Bez kategorije</Badge>
           )}
           
-          {announcement.isPublished ? (
+          {announcement.is_published ? (
             <Badge variant="success">
               <Eye size={14} className="mr-1" />
               Objavljeno
@@ -148,13 +152,13 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
         <div className="flex items-center gap-2">
           {canPublish && (
             <Button
-              variant={announcement.isPublished ? "warning" : "success"}
+              variant={announcement.is_published ? "warning" : "success"}
               size="small"
               onClick={handlePublishToggle}
               loading={publishing}
               disabled={publishing}
             >
-              {announcement.isPublished ? (
+              {announcement.is_published ? (
                 <>
                   <EyeOff size={16} className="mr-1" />
                   Ukloni objavu
@@ -175,7 +179,7 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
               onClick={() => onEdit?.(announcement)}
             >
               <Edit size={16} className="mr-1" />
-              Uredi
+              {t('common.edit')}
             </Button>
           )}
           
@@ -202,42 +206,42 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
         {announcement.author && (
           <div className="flex items-center gap-2">
             <User size={16} />
-            <span>{announcement.author.firstName} {announcement.author.lastName}</span>
+            <span>
+              {announcement.author.first_name && announcement.author.last_name 
+                ? `${announcement.author.first_name} ${announcement.author.last_name}`
+                : announcement.author.email || 'Nepoznat autor'}
+            </span>
           </div>
         )}
         
-        {announcement.isPublished && announcement.publishedAt ? (
+        {announcement.is_published && announcement.published_at ? (
           <div className="flex items-center gap-2">
             <Calendar size={16} />
-            <span>Objavljeno: {formatDateTime(announcement.publishedAt)}</span>
+            <span>{t('announcements.publishedLabel')} {formatDateTime(announcement.published_at)}</span>
           </div>
         ) : (
           <div className="flex items-center gap-2">
             <Calendar size={16} />
-            <span>Kreirano: {formatDateTime(announcement.createdAt)}</span>
+            <span>{t('announcements.createdLabel')} {formatDateTime(announcement.created_at)}</span>
           </div>
         )}
         
-        {announcement.updatedAt && announcement.updatedAt !== announcement.createdAt && (
+        {announcement.updated_at && announcement.updated_at !== announcement.created_at && (
           <div className="flex items-center gap-2">
             <Calendar size={16} />
-            <span>Ažurirano: {formatDateTime(announcement.updatedAt)}</span>
+            <span>{t('announcements.updatedLabel')} {formatDateTime(announcement.updated_at)}</span>
           </div>
         )}
       </div>
 
-      {/* Image */}
-      {announcement.imageUrl && (
-        <div className="w-full rounded-lg overflow-hidden bg-gray-900">
-          <img
-            src={announcement.imageUrl}
-            alt={announcement.title}
-            className="w-full h-auto"
-            onError={(e) => {
-              e.target.style.display = 'none';
-            }}
-          />
-        </div>
+      {/* Image with optimized lazy loading */}
+      {announcement.image_url && (
+        <LazyImage
+          src={announcement.image_url}
+          alt={announcement.title}
+          className="w-full rounded-lg"
+          placeholderClassName="w-full h-96"
+        />
       )}
 
       {/* Content */}
@@ -258,7 +262,7 @@ const AnnouncementDetail = ({ announcementId, onClose, onUpdate, onDelete, onEdi
       <Modal
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
-        title="Potvrda brisanja"
+        title={t('confirmations.delete')}
         size="small"
       >
         <div className="space-y-4">

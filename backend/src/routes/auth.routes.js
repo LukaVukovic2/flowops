@@ -14,6 +14,8 @@ import { body, validationResult } from 'express-validator';
 import { hashPassword, verifyPassword, validatePasswordComplexity } from '../utils/password.js';
 import { generateToken } from '../utils/jwt.js';
 import { authMiddleware } from '../middleware/auth.js';
+import { authRateLimiter } from '../middleware/rateLimiter.js';
+import { auditAuthAttempt, auditUserRegistration } from '../middleware/auditLogger.js';
 import supabase from '../config/database.js';
 
 const router = express.Router();
@@ -25,6 +27,7 @@ const router = express.Router();
  */
 router.post(
   '/register',
+  authRateLimiter,
   [
     body('email')
       .isEmail()
@@ -44,6 +47,7 @@ router.post(
       .isLength({ min: 1, max: 100 })
       .withMessage('Prezime može imati najviše 100 znakova')
   ],
+  auditUserRegistration(),
   async (req, res) => {
     try {
       // Validate request
@@ -143,6 +147,7 @@ router.post(
  */
 router.post(
   '/login',
+  authRateLimiter,
   [
     body('email')
       .isEmail()
@@ -152,6 +157,7 @@ router.post(
       .exists()
       .withMessage('Lozinka je obavezna')
   ],
+  auditAuthAttempt(),
   async (req, res) => {
     try {
       // Validate request
@@ -265,6 +271,8 @@ router.get('/me', authMiddleware, async (req, res) => {
     // User info is attached by authMiddleware
     const { userId } = req.user;
 
+    console.log('[/auth/me] Fetching user profile for:', userId);
+
     // Fetch user details from database
     const { data: user, error: findError } = await supabase
       .from('users')
@@ -272,12 +280,24 @@ router.get('/me', authMiddleware, async (req, res) => {
       .eq('id', userId)
       .single();
 
-    if (findError || !user) {
+    if (findError) {
+      console.error('[/auth/me] Supabase error:', findError);
+      return res.status(500).json({
+        error: 'Database error',
+        message: 'Failed to fetch user profile',
+        details: findError.message
+      });
+    }
+
+    if (!user) {
+      console.log('[/auth/me] User not found:', userId);
       return res.status(404).json({
         error: 'Korisnik nije pronađen',
         message: 'Korisnički profil nije pronađen'
       });
     }
+
+    console.log('[/auth/me] User profile fetched successfully:', user.email);
 
     // Return user profile
     res.status(200).json({
@@ -291,10 +311,11 @@ router.get('/me', authMiddleware, async (req, res) => {
       updatedAt: user.updated_at
     });
   } catch (error) {
-    console.error('Get profile error:', error);
+    console.error('[/auth/me] Unexpected error:', error);
     res.status(500).json({
       error: 'Interna greška poslužitelja',
-      message: 'Došlo je do greške prilikom dohvaćanja profila'
+      message: 'Došlo je do greške prilikom dohvaćanja profila',
+      details: error.message
     });
   }
 });

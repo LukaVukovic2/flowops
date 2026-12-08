@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debug Auth Flow</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+    }
+    h1 { color: #4ec9b0; }
+    h2 { color: #569cd6; margin-top: 30px; }
+    .section {
+      background-color: #252526;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 1px solid #3e3e42;
+    }
+    .info { color: #4ec9b0; }
+    .error { color: #f48771; }
+    .warning { color: #dcdcaa; }
+    .success { color: #b5cea8; }
+    pre {
+      background-color: #1e1e1e;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+      border: 1px solid #3e3e42;
+    }
+    button {
+      background-color: #0e639c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { background-color: #1177bb; }
+    .clear-btn { background-color: #d13438; }
+    .clear-btn:hover { background-color: #e81123; }
+  </style>
+</head>
+<body>
+  <h1>🔍 FlowOps Authentication Debug</h1>
+
+  <div class="section">
+    <h2>📦 LocalStorage Contents</h2>
+    <button onclick="checkStorage()">Refresh Storage Check</button>
+    <button class="clear-btn" onclick="clearStorage()">Clear All Storage</button>
+    <pre id="storage"></pre>
+  </div>
+
+  <div class="section">
+    <h2>🔐 JWT Token Analysis</h2>
+    <pre id="tokenInfo"></pre>
+  </div>
+
+  <div class="section">
+    <h2>👤 User Data</h2>
+    <pre id="userData"></pre>
+  </div>
+
+  <div class="section">
+    <h2>🧪 Test Authentication</h2>
+    <button onclick="testMeEndpoint()">Test /auth/me Endpoint</button>
+    <pre id="meTest"></pre>
+  </div>
+
+  <script>
+    function checkStorage() {
+      const storage = document.getElementById('storage');
+      const tokenInfo = document.getElementById('tokenInfo');
+      const userData = document.getElementById('userData');
+      
+      // Check localStorage
+      const token = localStorage.getItem('authToken');
+      const user = localStorage.getItem('user');
+      
+      let storageContent = '=== LocalStorage Keys ===\n\n';
+      
+      if (token) {
+        storageContent += '✅ authToken: Present (' + token.length + ' chars)\n';
+        storageContent += '   First 50 chars: ' + token.substring(0, 50) + '...\n\n';
+        
+        // Decode JWT
+        try {
+          const parts = token.split('.');
+          if (parts.length === 3) {
+            const payload = JSON.parse(atob(parts[1]));
+            
+            tokenInfo.innerHTML = '✅ <span class="success">Valid JWT Token Structure</span>\n\n';
+            tokenInfo.innerHTML += JSON.stringify(payload, null, 2);
+            
+            // Check expiry
+            if (payload.exp) {
+              const expDate = new Date(payload.exp * 1000);
+              const now = new Date();
+              const isExpired = expDate < now;
+              
+              tokenInfo.innerHTML += '\n\n─────────────────────────────\n';
+              tokenInfo.innerHTML += 'Issued: ' + new Date(payload.iat * 1000).toLocaleString() + '\n';
+              tokenInfo.innerHTML += 'Expires: ' + expDate.toLocaleString() + '\n';
+              tokenInfo.innerHTML += 'Status: ' + (isExpired ? '❌ EXPIRED' : '✅ Valid') + '\n';
+              
+              if (!isExpired) {
+                const timeLeft = expDate - now;
+                const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
+                tokenInfo.innerHTML += 'Time left: ' + hoursLeft + ' hours\n';
+              }
+            }
+          } else {
+            tokenInfo.innerHTML = '⚠️ <span class="warning">Invalid JWT structure</span>';
+          }
+        } catch (e) {
+          tokenInfo.innerHTML = '❌ <span class="error">Failed to decode token: ' + e.message + '</span>';
+        }
+      } else {
+        storageContent += '❌ authToken: NOT FOUND\n\n';
+        tokenInfo.innerHTML = '❌ <span class="error">No token found in localStorage</span>';
+      }
+      
+      if (user) {
+        storageContent += '✅ user: Present\n\n';
+        try {
+          const userObj = JSON.parse(user);
+          userData.innerHTML = '✅ <span class="success">User data found</span>\n\n';
+          userData.innerHTML += JSON.stringify(userObj, null, 2);
+        } catch (e) {
+          userData.innerHTML = '❌ <span class="error">Invalid user JSON: ' + e.message + '</span>';
+        }
+      } else {
+        storageContent += '❌ user: NOT FOUND\n\n';
+        userData.innerHTML = '❌ <span class="error">No user data found in localStorage</span>';
+      }
+      
+      // List all localStorage keys
+      storageContent += '\nAll localStorage keys:\n';
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        storageContent += '  - ' + key + '\n';
+      }
+      
+      storage.textContent = storageContent;
+    }
+    
+    function clearStorage() {
+      if (confirm('Are you sure you want to clear all localStorage?')) {
+        localStorage.clear();
+        alert('✅ localStorage cleared!');
+        checkStorage();
+      }
+    }
+    
+    async function testMeEndpoint() {
+      const meTest = document.getElementById('meTest');
+      meTest.textContent = 'Testing...';
+      
+      const token = localStorage.getItem('authToken');
+      
+      if (!token) {
+        meTest.textContent = '❌ No token found. Cannot test endpoint.';
+        return;
+      }
+      
+      try {
+        const response = await fetch('http://localhost:3000/api/v1/auth/me', {
+          method: 'GET',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const data = await response.json();
+        
+        let result = '=== /auth/me Response ===\n\n';
+        result += 'Status: ' + response.status + ' ' + response.statusText + '\n\n';
+        
+        if (response.ok) {
+          result += '✅ <span class="success">Authentication successful!</span>\n\n';
+          result += JSON.stringify(data, null, 2);
+        } else {
+          result += '❌ <span class="error">Authentication failed!</span>\n\n';
+          result += JSON.stringify(data, null, 2);
+        }
+        
+        meTest.innerHTML = result;
+      } catch (error) {
+        meTest.innerHTML = '❌ <span class="error">Request failed: ' + error.message + '</span>';
+      }
+    }
+    
+    // Auto-check on load
+    window.addEventListener('load', checkStorage);
+  </script>
+</body>
+</html>

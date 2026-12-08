@@ -1,12 +1,13 @@
 /**
  * Badge Component
  * Reusable badge for status indicators
- * Requirements: 14.9, 15.2
+ * Optimized with React.memo for performance
+ * Requirements: 14.9, 15.2, 36.1
  */
 
-import React from 'react';
+import React, { memo } from 'react';
 
-const Badge = ({ children, variant = 'default', size = 'medium', className = '' }) => {
+const Badge = memo(({ children, variant = 'default', size = 'medium', className = '', style }) => {
   const baseClasses = 'inline-flex items-center font-medium rounded-full';
 
   const variantClasses = {
@@ -26,7 +27,9 @@ const Badge = ({ children, variant = 'default', size = 'medium', className = '' 
 
   const classes = `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
 
-  return <span className={classes}>{children}</span>;
-};
+  return <span className={classes} style={style}>{children}</span>;
+});
+
+Badge.displayName = 'Badge';
 
 export default Badge;
