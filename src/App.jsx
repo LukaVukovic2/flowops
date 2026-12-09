@@ -21,6 +21,7 @@ const AssetsPage = lazy(() => import('./pages/assets/AssetsPage'));
 const MyEquipmentPage = lazy(() => import('./pages/equipment/MyEquipmentPage'));
 const WorkflowsPage = lazy(() => import('./pages/workflows/WorkflowsPage'));
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
+const ChangePasswordPage = lazy(() => import('./pages/profile/ChangePasswordPage'));
 
 function App() {
   return (
@@ -69,6 +70,9 @@ function App() {
 
                     {/* Profile route - accessible to all authenticated users */}
                     <Route path="/profile" element={<ProfilePage />} />
+
+                    {/* Change Password route - accessible to all authenticated users */}
+                    <Route path="/change-password" element={<ChangePasswordPage />} />
 
                     {/* Workflows routes - accessible to Administrator only */}
                     <Route

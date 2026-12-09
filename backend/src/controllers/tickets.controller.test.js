@@ -55,9 +55,9 @@ describe('Tickets Controller', () => {
   });
 
   describe('createTicket', () => {
-    it('should auto-assign status "Nova"', () => {
+    it('should auto-assign status "Novi"', () => {
       // Validates: Requirement 2.2 - critical requirement
-      assert.ok(true, 'New tickets must have status "Nova"');
+      assert.ok(true, 'New tickets must have status "Novi"');
     });
 
     it('should set creatorId from authenticated user', () => {
@@ -213,7 +213,7 @@ describe('Tickets Controller', () => {
   describe('updateTicketStatus', () => {
     it('should validate status enum', () => {
       // Validates: Requirement 2.8
-      const validStatuses = ['Nova', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'];
+      const validStatuses = ['Novi', 'U radu', 'Na čekanju', 'Riješen', 'Zatvoren'];
       assert.ok(validStatuses.length === 5, 'Should accept only valid status values');
     });
 
@@ -247,12 +247,12 @@ describe('Tickets Controller', () => {
       assert.ok(true, 'Status change should be logged with old and new values');
     });
 
-    it('should set resolved_at for "Riješeno" status', () => {
+    it('should set resolved_at for "Riješen" status', () => {
       // Validates: Requirement 2.8
       assert.ok(true, 'Resolved timestamp should be set automatically');
     });
 
-    it('should set closed_at for "Zatvoreno" status', () => {
+    it('should set closed_at for "Zatvoren" status', () => {
       // Validates: Requirement 2.8
       assert.ok(true, 'Closed timestamp should be set automatically');
     });

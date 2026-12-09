@@ -121,6 +121,9 @@ export async function getAssetById(req, res) {
  */
 export async function createAsset(req, res) {
   try {
+    // Log request body for debugging
+    logger.info('Creating asset with data:', JSON.stringify(req.body, null, 2));
+    
     const {
       name,
       type,

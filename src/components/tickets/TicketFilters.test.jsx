@@ -68,11 +68,11 @@ describe('TicketFilters Component', () => {
       );
       
       expect(screen.getByText('Svi statusi')).toBeInTheDocument();
-      expect(screen.getByText('Nova')).toBeInTheDocument();
+      expect(screen.getByText('Novi')).toBeInTheDocument();
       expect(screen.getByText('U radu')).toBeInTheDocument();
       expect(screen.getByText('Na čekanju')).toBeInTheDocument();
-      expect(screen.getByText('Riješena')).toBeInTheDocument();
-      expect(screen.getByText('Zatvorena')).toBeInTheDocument();
+      expect(screen.getByText('Riješen')).toBeInTheDocument();
+      expect(screen.getByText('Zatvoren')).toBeInTheDocument();
     });
 
     it('renders assignee options', () => {
@@ -104,11 +104,11 @@ describe('TicketFilters Component', () => {
       );
       
       const statusSelect = screen.getByLabelText('Status');
-      fireEvent.change(statusSelect, { target: { value: 'Nova' } });
+      fireEvent.change(statusSelect, { target: { value: 'Novi' } });
       
       expect(mockOnFilterChange).toHaveBeenCalledWith({
         ...defaultFilters,
-        status: 'Nova'
+        status: 'Novi'
       });
     });
 
@@ -238,7 +238,7 @@ describe('TicketFilters Component', () => {
     });
 
     it('shows clear button when status filter is active', () => {
-      const filtersWithStatus = { ...defaultFilters, status: 'Nova' };
+      const filtersWithStatus = { ...defaultFilters, status: 'Novi' };
       render(
         <TicketFilters
           filters={filtersWithStatus}
@@ -280,7 +280,7 @@ describe('TicketFilters Component', () => {
     });
 
     it('calls onClearFilters when clear button is clicked', () => {
-      const filtersWithStatus = { ...defaultFilters, status: 'Nova' };
+      const filtersWithStatus = { ...defaultFilters, status: 'Novi' };
       render(
         <TicketFilters
           filters={filtersWithStatus}

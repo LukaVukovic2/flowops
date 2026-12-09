@@ -25,12 +25,13 @@ const AssetForm = ({ asset = null, onSubmit, onCancel, isLoading = false }) => {
     register,
     handleSubmit,
     formState: { errors },
+    watch,
   } = useForm({
     resolver: zodResolver(assetSchema),
     defaultValues: {
       name: asset?.name || '',
-      type: asset?.type || 'Hardware',
-      status: asset?.status || 'Active',
+      type: asset?.type || 'Hardver',
+      status: asset?.status || 'Aktivno',
       serialNumber: asset?.serial_number || '',
       model: asset?.model || '',
       manufacturer: asset?.manufacturer || '',
@@ -65,6 +66,7 @@ const AssetForm = ({ asset = null, onSubmit, onCancel, isLoading = false }) => {
   }, []);
 
   const handleFormSubmit = (data) => {
+    console.log('Form data before cleanup:', data);
     // Clean up empty strings to null
     const formData = {
       name: data.name,
@@ -83,17 +85,17 @@ const AssetForm = ({ asset = null, onSubmit, onCancel, isLoading = false }) => {
   };
 
   const typeOptions = [
-    { value: 'Hardware', label: 'Hardware' },
-    { value: 'Software', label: 'Software' },
-    { value: 'Network', label: 'Mrežna oprema' },
-    { value: 'Peripheral', label: 'Periferija' },
+    { value: 'Hardver', label: 'Hardver' },
+    { value: 'Softver', label: 'Softver' },
+    { value: 'Mrežna oprema', label: 'Mrežna oprema' },
+    { value: 'Periferija', label: 'Periferija' },
   ];
 
   const statusOptions = [
-    { value: 'Active', label: 'Aktivan' },
-    { value: 'Inactive', label: 'Neaktivan' },
-    { value: 'Maintenance', label: 'Održavanje' },
-    { value: 'Retired', label: 'Umirovljen' },
+    { value: 'Aktivno', label: 'Aktivno' },
+    { value: 'Neaktivno', label: 'Neaktivno' },
+    { value: 'Održavanje', label: 'Održavanje' },
+    { value: 'Otpisano', label: 'Otpisano' },
   ];
 
   // Build user options for dropdown
@@ -214,16 +216,6 @@ const AssetForm = ({ asset = null, onSubmit, onCancel, isLoading = false }) => {
         error={errors.notes?.message}
         {...register('notes')}
       />
-
-      {/* Info Box */}
-      <div className="bg-blue-900/20 border border-blue-700 rounded-lg p-4 text-blue-300 text-sm">
-        <p className="font-medium mb-1">Napomena:</p>
-        <ul className="list-disc list-inside space-y-1 text-blue-400">
-          <li>Obavezna polja: Naziv, Tip i Status</li>
-          <li>Sva ostala polja su opcionalna</li>
-          <li>Serijski broj može biti koristan za praćenje imovine</li>
-        </ul>
-      </div>
 
       {/* Form Actions */}
       <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-700">

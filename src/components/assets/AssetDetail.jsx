@@ -12,6 +12,8 @@ import Badge from '../common/Badge';
 import Button from '../common/Button';
 import Modal from '../common/Modal';
 import LoadingSkeleton from '../common/LoadingSkeleton';
+import AssetTypeBadge from './AssetTypeBadge';
+import AssetStatusBadge from './AssetStatusBadge';
 import { formatDate, formatDateTime } from '../../utils/dateFormatter';
 import { getAssetById, deleteAsset, getAssetTickets } from '../../services/assetService';
 
@@ -104,28 +106,13 @@ const AssetDetail = ({ assetId, onClose, onUpdate, onDelete, onEdit }) => {
     );
   }
 
-  // Map status to badge variant
-  const statusVariant = {
-    'Active': 'success',
-    'Inactive': 'default',
-    'Maintenance': 'warning',
-    'Retired': 'danger'
-  }[asset.status] || 'default';
-
-  const typeVariant = {
-    'Hardver': 'info',
-    'Softver': 'success',
-    'Mreža': 'warning',
-    'Periferija': 'default'
-  }[asset.type] || 'default';
-
   return (
     <div className="space-y-6">
       {/* Header with badges and actions */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <Badge variant={typeVariant}>{asset.type}</Badge>
-          <Badge variant={statusVariant}>{asset.status}</Badge>
+          <AssetTypeBadge type={asset.type} />
+          <AssetStatusBadge status={asset.status} />
         </div>
 
         {/* Action buttons */}

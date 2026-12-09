@@ -93,7 +93,7 @@ describe('TranslationContext', () => {
           </TranslationProvider>
         );
         
-        expect(screen.getByTestId('translation').textContent).toBe('Nova');
+        expect(screen.getByTestId('translation').textContent).toBe('Novi');
       });
     });
 
@@ -228,11 +228,11 @@ describe('TranslationContext', () => {
 
       it('should translate ticket statuses', () => {
         const translations = [
-          ['tickets.statuses.nova', 'Nova'],
+          ['tickets.statuses.novi', 'Novi'],
           ['tickets.statuses.u_radu', 'U radu'],
           ['tickets.statuses.na_cekanju', 'Na čekanju'],
-          ['tickets.statuses.rijesena', 'Riješena'],
-          ['tickets.statuses.zatvorena', 'Zatvorena'],
+          ['tickets.statuses.riješen', 'Riješen'],
+          ['tickets.statuses.zatvoren', 'Zatvoren'],
         ];
 
         translations.forEach(([key, expected]) => {
@@ -370,7 +370,7 @@ describe('TranslationContext', () => {
           </TranslationProvider>
         );
 
-        expect(screen.getByText('Nova')).toBeInTheDocument();
+        expect(screen.getByText('Novi')).toBeInTheDocument();
 
         rerender(
           <TranslationProvider>

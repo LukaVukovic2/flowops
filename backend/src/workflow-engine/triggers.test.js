@@ -145,18 +145,18 @@ describe('TicketStatusChangedEvaluator', () => {
     // Non-matching fromStatus
     result = await evaluator.evaluate(config, {
       oldStatus: 'U radu',
-      newStatus: 'Riješeno'
+      newStatus: 'Riješen'
     });
     assert.strictEqual(result, false);
   });
 
   it('should filter by toStatus correctly', async () => {
-    const config = { toStatus: 'Riješeno' };
+    const config = { toStatus: 'Riješen' };
     
     // Matching toStatus
     let result = await evaluator.evaluate(config, {
       oldStatus: 'U radu',
-      newStatus: 'Riješeno'
+      newStatus: 'Riješen'
     });
     assert.strictEqual(result, true);
 
@@ -184,7 +184,7 @@ describe('TicketStatusChangedEvaluator', () => {
     // fromStatus matches, toStatus doesn't
     result = await evaluator.evaluate(config, {
       oldStatus: 'Novo',
-      newStatus: 'Riješeno'
+      newStatus: 'Riješen'
     });
     assert.strictEqual(result, false);
 

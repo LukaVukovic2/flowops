@@ -113,11 +113,11 @@ const TicketDetail = ({ ticketId, onClose, onUpdate, onDelete }) => {
   };
 
   const statusOptions = [
-    { value: 'Novo', label: 'Novo' },
+    { value: 'Novi', label: 'Novi' },
     { value: 'U radu', label: 'U radu' },
     { value: 'Na čekanju', label: 'Na čekanju' },
-    { value: 'Riješeno', label: 'Riješeno' },
-    { value: 'Zatvoreno', label: 'Zatvoreno' }
+    { value: 'Riješen', label: 'Riješen' },
+    { value: 'Zatvoren', label: 'Zatvoren' }
   ];
 
   if (loading) {

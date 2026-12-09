@@ -77,6 +77,31 @@ const TicketHistory = ({ ticketId }) => {
       );
     }
 
+    // Handle old updated_assignee action (for backwards compatibility)
+    if (action === 'updated_assignee') {
+      return (
+        <>
+          <span className="font-medium">Dodijeljeno</span>
+          {' promijenjeno iz '}
+          <span className="text-red-400">{formatValue(oldValue)}</span>
+          {' u '}
+          <span className="text-green-400">{formatValue(newValue)}</span>
+        </>
+      );
+    }
+
+    if (action === 'asset_updated') {
+      return (
+        <>
+          <span className="font-medium">Imovina</span>
+          {' promijenjen iz '}
+          <span className="text-red-400">{formatValue(oldValue)}</span>
+          {' u '}
+          <span className="text-green-400">{formatValue(newValue)}</span>
+        </>
+      );
+    }
+
     if (action === 'workflow_assignment') {
       return (
         <div className="flex items-center gap-2">

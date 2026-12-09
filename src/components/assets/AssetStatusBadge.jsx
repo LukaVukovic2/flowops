@@ -6,20 +6,20 @@
 import React from 'react';
 
 const STATUS_CONFIG = {
-  'Active': {
+  'Aktivno': {
     label: 'Aktivno',
     className: 'bg-green-500/20 text-green-300 border-green-500/30'
   },
-  'Inactive': {
+  'Neaktivno': {
     label: 'Neaktivno',
     className: 'bg-gray-500/20 text-gray-300 border-gray-500/30'
   },
-  'Maintenance': {
+  'Održavanje': {
     label: 'Održavanje',
     className: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30'
   },
-  'Retired': {
-    label: 'Ukinuto',
+  'Otpisano': {
+    label: 'Otpisano',
     className: 'bg-red-500/20 text-red-300 border-red-500/30'
   }
 };

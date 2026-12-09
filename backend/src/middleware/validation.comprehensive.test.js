@@ -123,7 +123,7 @@ describe('Comprehensive Input Validation Tests', () => {
           title: 'Test Ticket',
           description: 'Test description',
           creator_id: user.id,
-          status: 'Nova',
+          status: 'Novi',
         },
       ])
       .select()

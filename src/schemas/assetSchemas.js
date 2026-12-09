@@ -17,13 +17,13 @@ export const assetSchema = z.object({
     .max(255, 'Naziv može imati najviše 255 znakova'),
   
   type: z
-    .enum(['Hardware', 'Software', 'Network', 'Peripheral'], {
+    .enum(['Hardver', 'Softver', 'Mrežna oprema', 'Periferija'], {
       required_error: 'Odaberite valjani tip',
       invalid_type_error: 'Odaberite valjani tip'
     }),
   
   status: z
-    .enum(['Active', 'Inactive', 'Maintenance', 'Retired'], {
+    .enum(['Aktivno', 'Neaktivno', 'Održavanje', 'Otpisano'], {
       required_error: 'Odaberite valjani status',
       invalid_type_error: 'Odaberite valjani status'
     }),
@@ -87,10 +87,16 @@ export const assetSchema = z.object({
   
   assignedTo: z
     .string()
-    .uuid('Nevažeći ID korisnika')
     .optional()
     .nullable()
     .or(z.literal(''))
+    .refine((val) => {
+      // Allow empty, null, or undefined
+      if (!val || val === '' || val === null || val === undefined) return true;
+      // Check UUID format
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      return uuidRegex.test(val);
+    }, 'Nevažeći ID korisnika')
 });
 
 export default {

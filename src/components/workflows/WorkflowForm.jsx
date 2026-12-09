@@ -131,8 +131,7 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
   const triggerTypeOptions = [
     { value: 'ticket_created', label: 'Kreiran ticket' },
     { value: 'ticket_status_changed', label: 'Promijenjen status ticketa' },
-    { value: 'time_scheduled', label: 'Vremenski zakazano' },
-    { value: 'external_status_changed', label: 'Promijenjen status vanjskog servisa' }
+    { value: 'time_scheduled', label: 'Vremenski zakazano' }
   ];
 
   const actionTypeOptions = [
@@ -151,11 +150,11 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
 
   const statusOptions = [
     { value: '', label: 'Svi statusi' },
-    { value: 'Nova', label: 'Nova' },
+    { value: 'Novo', label: 'Novo' },
     { value: 'U radu', label: 'U radu' },
     { value: 'Na čekanju', label: 'Na čekanju' },
-    { value: 'Riješena', label: 'Riješena' },
-    { value: 'Zatvorena', label: 'Zatvorena' }
+    { value: 'Riješeno', label: 'Riješeno' },
+    { value: 'Zatvoreno', label: 'Zatvoreno' }
   ];
 
   const requiredStatusOptions = statusOptions.filter(opt => opt.value !== '');
@@ -208,10 +207,8 @@ const WorkflowForm = ({ workflow = null, onSubmit, onCancel, isLoading = false }
               {...register('triggerConfig.titleKeywords')}
             />
             <p className="text-xs text-gray-400">
-              Workflow će se pokrenuti ako naslov ticketa sadrži bilo koju od navedenih riječi.
-              Pretraga je case-insensitive i koristi substring matching (npr. "laptop" će uhvatiti "laptopa", "laptopu").
-              Možete koristiti * kao wildcard (npr. "lap*" će uhvatiti "laptop", "lapač", itd.).
-              Ostavljanje praznog ili ne specificiranje filtera će okidač aktivirati za sve tickete.
+              Upis ključnih riječi.
+              Mogućnost korištenja * kao wildcard (npr. "lap*" će uhvatiti "laptop", "laptopu"...)
             </p>
           </div>
         );

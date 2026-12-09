@@ -321,7 +321,7 @@ Probao sam:
 - Ping na DB poslužitelj radi
 
 Molim hitnu pomoć jer blokira cijeli razvojni tim.',
- 'Nova', 
+ 'Novi', 
  'Hitna', 
  '33333333-3333-3333-3333-333333333333', 
  NULL,
@@ -337,7 +337,7 @@ Računalo: DESK-MKT-003
 Lokacija: Kat 2, soba 215
 
 Imam odobrenje voditelja odjela (u prilogu email).', 
- 'Nova', 
+ 'Novi', 
  'Srednja', 
  '44444444-4444-4444-4444-444444444444', 
  NULL,
@@ -410,7 +410,7 @@ IT je pregledao zahtjev i potvrdio da je računalo kompatibilno. Čeka se nabava
 Nakon provjere, problem je bio u spam filteru koji je bio prekonfiguiran. IT je prilagodio postavke i testirao.
 
 Svi emailovi sada stižu normalno. Problem riješen.', 
- 'Riješena', 
+ 'Riješen', 
  'Visoka', 
  '55555555-5555-5555-5555-555555555555', 
  '22222222-2222-2222-2222-222222222222',
@@ -425,7 +425,7 @@ Svi emailovi sada stižu normalno. Problem riješen.',
 IT je izvršio reset lozinke i poslao privremenu lozinku na službeni email. Uspješno sam se prijavio i postavio novu lozinku.
 
 Tiket se može zatvoriti.', 
- 'Riješena', 
+ 'Riješen', 
  'Niska', 
  '33333333-3333-3333-3333-333333333333', 
  '22222222-2222-2222-2222-222222222222',
@@ -441,7 +441,7 @@ Tiket se može zatvoriti.',
 Tehničar je provjerio i ustanovio da je toneru za boju nestalo tinta. Zamijenjen novi toner, pisač radi ispravno.
 
 Korisnik potvrdio da sve radi. Tiket zatvoren.', 
- 'Zatvorena', 
+ 'Zatvoren', 
  'Niska', 
  '44444444-4444-4444-4444-444444444444', 
  '22222222-2222-2222-2222-222222222222',
@@ -462,7 +462,7 @@ Pozicija: Prodajni predstavnik
 Odjel: Prodaja
 
 Sve postavljeno prema standardnom predlošku za prodajno osoblje. Račun aktivan, kredencijali poslani.', 
- 'Zatvorena', 
+ 'Zatvoren', 
  'Srednja', 
  '11111111-1111-1111-1111-111111111111', 
  '22222222-2222-2222-2222-222222222222',
@@ -477,7 +477,7 @@ Sve postavljeno prema standardnom predlošku za prodajno osoblje. Račun aktivan
 Provjereno s korisnikom - krivo je unosio lozinku (koristio staru). Nakon uputa za korištenje nove lozinke, VPN radi bez problema.
 
 Korisnik potvrđuje da je problem riješen. Zatvoren.', 
- 'Zatvorena', 
+ 'Zatvoren', 
  'Srednja', 
  '55555555-5555-5555-5555-555555555555', 
  '22222222-2222-2222-2222-222222222222',
@@ -490,23 +490,23 @@ Korisnik potvrđuje da je problem riješen. Zatvoren.',
 -- =====================================================
 INSERT INTO ticket_history (ticket_id, user_id, action, old_value, new_value, created_at) VALUES
 -- History for ticket in progress
-('t3333333-3333-3333-3333-333333333333', '55555555-5555-5555-5555-555555555555', 'created', NULL, 'Nova', NOW() - INTERVAL '3 days'),
-('t3333333-3333-3333-3333-333333333333', '22222222-2222-2222-2222-222222222222', 'status_changed', 'Nova', 'U radu', NOW() - INTERVAL '2 days 18 hours'),
+('t3333333-3333-3333-3333-333333333333', '55555555-5555-5555-5555-555555555555', 'created', NULL, 'Novi', NOW() - INTERVAL '3 days'),
+('t3333333-3333-3333-3333-333333333333', '22222222-2222-2222-2222-222222222222', 'status_changed', 'Novi', 'U radu', NOW() - INTERVAL '2 days 18 hours'),
 ('t3333333-3333-3333-3333-333333333333', '22222222-2222-2222-2222-222222222222', 'assigned', NULL, 'Ana Kovačić', NOW() - INTERVAL '2 days 18 hours'),
 ('t3333333-3333-3333-3333-333333333333', '22222222-2222-2222-2222-222222222222', 'comment_added', NULL, 'Provjeravam performanse baze podataka', NOW() - INTERVAL '6 hours'),
 
 -- History for resolved ticket
-('t6666666-6666-6666-6666-666666666666', '55555555-5555-5555-5555-555555555555', 'created', NULL, 'Nova', NOW() - INTERVAL '10 days'),
+('t6666666-6666-6666-6666-666666666666', '55555555-5555-5555-5555-555555555555', 'created', NULL, 'Novi', NOW() - INTERVAL '10 days'),
 ('t6666666-6666-6666-6666-666666666666', '22222222-2222-2222-2222-222222222222', 'assigned', NULL, 'Ana Kovačić', NOW() - INTERVAL '9 days 20 hours'),
-('t6666666-6666-6666-6666-666666666666', '22222222-2222-2222-2222-222222222222', 'status_changed', 'Nova', 'U radu', NOW() - INTERVAL '9 days 20 hours'),
-('t6666666-6666-6666-6666-666666666666', '22222222-2222-2222-2222-222222222222', 'status_changed', 'U radu', 'Riješena', NOW() - INTERVAL '8 days'),
+('t6666666-6666-6666-6666-666666666666', '22222222-2222-2222-2222-222222222222', 'status_changed', 'Novi', 'U radu', NOW() - INTERVAL '9 days 20 hours'),
+('t6666666-6666-6666-6666-666666666666', '22222222-2222-2222-2222-222222222222', 'status_changed', 'U radu', 'Riješen', NOW() - INTERVAL '8 days'),
 
 -- History for closed ticket
-('t8888888-8888-8888-8888-888888888888', '44444444-4444-4444-4444-444444444444', 'created', NULL, 'Nova', NOW() - INTERVAL '20 days'),
+('t8888888-8888-8888-8888-888888888888', '44444444-4444-4444-4444-444444444444', 'created', NULL, 'Novi', NOW() - INTERVAL '20 days'),
 ('t8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'assigned', NULL, 'Ana Kovačić', NOW() - INTERVAL '19 days 22 hours'),
-('t8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'status_changed', 'Nova', 'U radu', NOW() - INTERVAL '19 days 22 hours'),
-('t8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'status_changed', 'U radu', 'Riješena', NOW() - INTERVAL '19 days'),
-('t8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'status_changed', 'Riješena', 'Zatvorena', NOW() - INTERVAL '18 days');
+('t8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'status_changed', 'Novi', 'U radu', NOW() - INTERVAL '19 days 22 hours'),
+('t8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'status_changed', 'U radu', 'Riješen', NOW() - INTERVAL '19 days'),
+('t8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'status_changed', 'Riješen', 'Zatvoren', NOW() - INTERVAL '18 days');
 
 -- =====================================================
 -- 7. TICKET COMMENTS (Requirement 2.7)

@@ -57,7 +57,7 @@ describe('Ticket Routes - CRUD Operations', () => {
   describe('GET /api/v1/tickets - Filtering and Pagination', () => {
     it('should accept status query parameter', () => {
       // Validates: Requirement 17.1
-      const validStatuses = ['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'];
+      const validStatuses = ['Novi', 'U radu', 'Na čekanju', 'Riješen', 'Zatvoren'];
       assert.ok(validStatuses.length === 5, 'Should accept all valid status values');
     });
 
@@ -119,9 +119,9 @@ describe('Ticket Routes - CRUD Operations', () => {
       assert.ok(true, 'AssetId field should be optional UUID');
     });
 
-    it('should auto-assign status "Nova"', () => {
+    it('should auto-assign status "Novi"', () => {
       // Validates: Requirement 2.2 - critical requirement
-      assert.ok(true, 'New tickets must have status "Nova"');
+      assert.ok(true, 'New tickets must have status "Novi"');
     });
 
     it('should set creatorId from authenticated user', () => {
@@ -263,7 +263,7 @@ describe('Ticket Routes - CRUD Operations', () => {
 
     it('should validate status enum', () => {
       // Validates: Requirement 2.8
-      const validStatuses = ['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'];
+      const validStatuses = ['Novi', 'U radu', 'Na čekanju', 'Riješen', 'Zatvoren'];
       assert.ok(validStatuses.length === 5, 'Should accept only valid status values');
     });
 
@@ -292,12 +292,12 @@ describe('Ticket Routes - CRUD Operations', () => {
       assert.ok(true, 'Status change should be logged with old and new values');
     });
 
-    it('should set resolved_at when status changes to "Riješena"', () => {
+    it('should set resolved_at when status changes to "Riješen"', () => {
       // Validates: Requirement 2.8
       assert.ok(true, 'Resolved timestamp should be set automatically');
     });
 
-    it('should set closed_at when status changes to "Zatvorena"', () => {
+    it('should set closed_at when status changes to "Zatvoren"', () => {
       // Validates: Requirement 2.8
       assert.ok(true, 'Closed timestamp should be set automatically');
     });

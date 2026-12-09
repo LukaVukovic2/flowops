@@ -7,7 +7,7 @@ CREATE TABLE tickets (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   title VARCHAR(255) NOT NULL,
   description TEXT NOT NULL,
-  status VARCHAR(50) NOT NULL DEFAULT 'Nova' CHECK (status IN ('Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena')),
+  status VARCHAR(50) NOT NULL DEFAULT 'Novi' CHECK (status IN ('Novi', 'U radu', 'Na čekanju', 'Riješen', 'Zatvoren')),
   priority VARCHAR(50) CHECK (priority IN ('Niska', 'Srednja', 'Visoka', 'Hitna')),
   creator_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   assignee_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -35,7 +35,7 @@ COMMENT ON TABLE tickets IS 'Ticket management system for IT incidents and suppo
 COMMENT ON COLUMN tickets.id IS 'Unique ticket identifier (UUID)';
 COMMENT ON COLUMN tickets.title IS 'Ticket title/subject';
 COMMENT ON COLUMN tickets.description IS 'Detailed ticket description';
-COMMENT ON COLUMN tickets.status IS 'Ticket status: Nova, U radu, Na čekanju, Riješena, Zatvorena';
+COMMENT ON COLUMN tickets.status IS 'Ticket status: Novi, U radu, Na čekanju, Riješen, Zatvoren';
 COMMENT ON COLUMN tickets.priority IS 'Ticket priority: Niska, Srednja, Visoka, Hitna';
 COMMENT ON COLUMN tickets.creator_id IS 'User who created the ticket (foreign key to users)';
 COMMENT ON COLUMN tickets.assignee_id IS 'Technician assigned to the ticket (foreign key to users)';

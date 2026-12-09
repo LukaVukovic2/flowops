@@ -70,6 +70,10 @@
     "lastName": "Prezime",
     "forgotPassword": "Zaboravili ste lozinku?",
     "resetPassword": "Resetiraj lozinku",
+    "changePassword": "Promijeni lozinku",
+    "currentPassword": "Trenutna lozinka",
+    "newPassword": "Nova lozinka",
+    "confirmNewPassword": "Potvrdi novu lozinku",
     "loginButton": "Prijavi se",
     "registerButton": "Registriraj se",
     "loggingIn": "Prijavljivanje...",
@@ -105,7 +109,11 @@
     "lastNamePlaceholder": "Vaše prezime",
     "emailPlaceholder": "ime@primjer.com",
     "passwordPlaceholder": "Unesite lozinku",
-    "confirmPasswordPlaceholder": "Potvrdite lozinku"
+    "confirmPasswordPlaceholder": "Potvrdite lozinku",
+    "changePasswordSuccess": "Lozinka je uspješno promijenjena",
+    "changePasswordError": "Greška pri promjeni lozinke",
+    "passwordMustDiffer": "Nova lozinka mora biti različita od trenutne",
+    "incorrectCurrentPassword": "Trenutna lozinka nije ispravna"
   },
   "profile": {
     "title": "Profil korisnika",
@@ -122,7 +130,10 @@
     "updateError": "Greška pri ažuriranju profila",
     "editWarningTitle": "Napomena o uređivanju profila",
     "editWarningText": "Promjene će biti vidljive svim korisnicima koji imaju pristup vašim podacima. Molimo provjerite točnost unesenih informacija.",
-    "emailReadOnly": "Samo administrator može promijeniti email adresu"
+    "emailReadOnly": "Samo administrator može promijeniti email adresu",
+    "changePassword": "Promijeni lozinku",
+    "passwordSecurity": "Sigurnost lozinke",
+    "passwordSecurityTips": "Savjeti za sigurnu lozinku"
   },
   "navigation": {
     "dashboard": "Nadzorna ploča",
@@ -186,11 +197,11 @@
     "filterByCreator": "Filtriraj po kreatoru",
     "searchPlaceholder": "Pretraži tikete...",
     "statuses": {
-      "nova": "Nova",
+      "novo": "Novo",
       "u_radu": "U radu",
       "na_cekanju": "Na čekanju",
-      "rijesena": "Riješena",
-      "zatvorena": "Zatvorena"
+      "riješeno": "Riješeno",
+      "zatvoreno": "Zatvoreno"
     },
     "priorities": {
       "niski": "Niski",

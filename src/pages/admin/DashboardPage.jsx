@@ -224,51 +224,31 @@ const DashboardPage = () => {
           </div>
         )}
 
-        {/* Statistics Grid - First Row: Objave, IT Resursi, Prosječno vrijeme */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {/* Announcements Card - All roles can see published announcements */}
-          {stats?.announcements && (
-            <StatCard
-              title="Objave"
-              value={stats.announcements.published}
-              description={
-                hasFullAccess && stats.announcements.total !== stats.announcements.published
-                  ? `Ukupno: ${stats.announcements.total}`
-                  : undefined
-              }
-              icon={Megaphone}
-              variant="info"
-            />
-          )}
+        {/* Statistics Grid - Only IT Resursi and Average Resolution Time for privileged roles */}
+        {(hasFullAccess || isAdministrator) && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            {/* Assets Card - Only for Tehničar and Administrator */}
+            {hasFullAccess && stats?.assets && (
+              <StatCard
+                title="IT Resursi"
+                value={stats.assets.total}
+                description={`Aktivno: ${stats.assets.byStatus?.Active || 0}`}
+                icon={HardDrive}
+                variant="success"
+              />
+            )}
 
-          {/* Assets Card - Only for Tehničar and Administrator */}
-          {hasFullAccess && stats?.assets && (
-            <StatCard
-              title="IT Resursi"
-              value={stats.assets.total}
-              description={`Aktivno: ${stats.assets.byStatus?.Active || 0}`}
-              icon={HardDrive}
-              variant="success"
-            />
-          )}
-
-          {/* Average Resolution Time - Only for Administrator */}
-          {isAdministrator && stats?.averageResolutionTime !== undefined && (
-            <AverageResolutionTimeCard avgResolutionTime={stats.averageResolutionTime} />
-          )}
-        </div>
+            {/* Average Resolution Time - Only for Administrator */}
+            {isAdministrator && stats?.averageResolutionTime !== undefined && (
+              <AverageResolutionTimeCard avgResolutionTime={stats.averageResolutionTime} />
+            )}
+          </div>
+        )}
 
         {/* Detailed Ticket Statistics - Compact Version */}
         {canViewTickets && stats?.tickets && (
           <div className="mb-8">
             <TicketStatsCard ticketStats={stats.tickets} compact={true} />
-          </div>
-        )}
-
-        {/* Technician Workload - Full Width for Administrator */}
-        {isAdministrator && stats?.technicianWorkload && (
-          <div className="mb-8">
-            <TechnicianWorkloadWidget workloadData={stats.technicianWorkload} />
           </div>
         )}
 
@@ -279,6 +259,13 @@ const DashboardPage = () => {
               announcements={recentActivity.recentAnnouncements}
               loading={loading}
             />
+          </div>
+        )}
+
+        {/* Technician Workload - Full Width for Administrator */}
+        {isAdministrator && stats?.technicianWorkload && (
+          <div className="mb-8">
+            <TechnicianWorkloadWidget workloadData={stats.technicianWorkload} />
           </div>
         )}
 

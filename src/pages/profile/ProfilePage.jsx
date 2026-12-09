@@ -11,7 +11,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { Card } from '../../components/common';
 import ProfileView from '../../components/profile/ProfileView';
 import ProfileEdit from '../../components/profile/ProfileEdit';
-import { User, Edit, Save, X } from 'lucide-react';
+import { User, Edit } from 'lucide-react';
 
 const ProfilePage = () => {
   const { user, refreshUser } = useAuth();
@@ -77,35 +77,16 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          {/* Edit/Save/Cancel Buttons */}
-          <div className="flex items-center space-x-2">
-            {!isEditing ? (
-              <button
-                onClick={() => setIsEditing(true)}
-                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-              >
-                <Edit className="h-4 w-4 mr-2" />
-                {t('common.edit')}
-              </button>
-            ) : (
-              <>
-                <button
-                  onClick={handleCancel}
-                  className="inline-flex items-center px-4 py-2 border border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  {t('common.cancel')}
-                </button>
-                <button
-                  onClick={handleSave}
-                  className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                >
-                  <Save className="h-4 w-4 mr-2" />
-                  {t('common.save')}
-                </button>
-              </>
-            )}
-          </div>
+          {/* Edit Button */}
+          {!isEditing && (
+            <button
+              onClick={() => setIsEditing(true)}
+              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              <Edit className="h-4 w-4 mr-2" />
+              {t('common.edit')}
+            </button>
+          )}
         </div>
       </div>
 

@@ -428,7 +428,7 @@ describe('Audit Logger Middleware', () => {
           details: expect.objectContaining({
             title: 'Server issue',
             priority: 'Visoka',
-            status: 'Nova'
+            status: 'Novi'
           })
         })
       );

@@ -4,14 +4,16 @@
  */
 
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../context/TranslationContext';
 import { useNotification } from '../../context/NotificationContext';
 import api from '../../services/api';
-import { User, Mail, AlertCircle } from 'lucide-react';
+import { User, Mail, Lock } from 'lucide-react';
 
 const ProfileEdit = ({ user, onSave, onCancel }) => {
   const { t } = useTranslation();
   const { showNotification } = useNotification();
+  const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     first_name: user.firstName || '',
@@ -124,11 +126,6 @@ const ProfileEdit = ({ user, onSave, onCancel }) => {
             }`}
             placeholder={t('auth.emailPlaceholder')}
           />
-          {user.role !== 'Administrator' && (
-            <p className="mt-1 text-xs text-gray-400">
-              {t('profile.emailReadOnly')}
-            </p>
-          )}
           {errors.email && (
             <p className="mt-1 text-sm text-red-400">{errors.email}</p>
           )}
@@ -195,6 +192,18 @@ const ProfileEdit = ({ user, onSave, onCancel }) => {
           </button>
         </div>
       </form>
+
+      {/* Change Password Button */}
+      <div className="mt-6 pt-6 border-t border-gray-700">
+        <button
+          type="button"
+          onClick={() => navigate('/change-password')}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-700 border border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-300 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+        >
+          <Lock className="h-4 w-4" />
+          Promijeni lozinku
+        </button>
+      </div>
     </div>
   );
 };

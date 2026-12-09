@@ -13,6 +13,9 @@ export function validate(req, res, next) {
   const errors = validationResult(req);
   
   if (!errors.isEmpty()) {
+    // Log validation errors for debugging
+    console.error('Validation errors:', JSON.stringify(errors.array(), null, 2));
+    
     // Format errors with Croatian messages
     const formattedErrors = errors.array().map(err => ({
       field: err.path || err.param,

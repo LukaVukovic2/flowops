@@ -21,7 +21,7 @@ const WorkflowFormModal = ({
       isOpen={isOpen}
       onClose={onClose}
       title={isEditing ? 'Uredi Workflow Pravilo' : 'Novo Workflow Pravilo'}
-      size="2xl"
+      size="large"
     >
       <WorkflowForm
         workflow={workflow}

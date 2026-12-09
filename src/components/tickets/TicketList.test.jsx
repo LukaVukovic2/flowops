@@ -18,7 +18,7 @@ vi.mock('./TicketCard', () => ({
 vi.mock('./TicketFilters', () => ({
   default: ({ filters, onFilterChange, assignees, onClearFilters }) => (
     <div data-testid="ticket-filters">
-      <button onClick={() => onFilterChange({ status: 'Nova' })}>
+      <button onClick={() => onFilterChange({ status: 'Novi' })}>
         Change Filter
       </button>
       <button onClick={onClearFilters}>Clear Filters</button>
@@ -31,7 +31,7 @@ describe('TicketList Component', () => {
     {
       id: '1',
       title: 'Server nije dostupan',
-      status: 'Nova',
+      status: 'Novi',
       createdAt: '2024-01-15T10:30:00Z'
     },
     {
@@ -43,7 +43,7 @@ describe('TicketList Component', () => {
     {
       id: '3',
       title: 'Email problemi',
-      status: 'Riješena',
+      status: 'Riješen',
       createdAt: '2024-01-15T12:00:00Z'
     }
   ];
@@ -161,7 +161,7 @@ describe('TicketList Component', () => {
       
       await waitFor(() => {
         expect(mockOnFilterChange).toHaveBeenCalledWith(
-          expect.objectContaining({ status: 'Nova' })
+          expect.objectContaining({ status: 'Novi' })
         );
       });
     });
@@ -364,7 +364,7 @@ describe('TicketList Component', () => {
       
       await waitFor(() => {
         expect(mockOnFilterChange).toHaveBeenCalledWith(
-          expect.objectContaining({ status: 'Nova' })
+          expect.objectContaining({ status: 'Novi' })
         );
       });
     });

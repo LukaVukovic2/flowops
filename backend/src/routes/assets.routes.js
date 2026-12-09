@@ -42,11 +42,11 @@ router.get(
   [
     query('type')
       .optional()
-      .isIn(['Hardver', 'Softver', 'Mreža', 'Periferija'])
+      .isIn(['Hardver', 'Softver', 'Mrežna oprema', 'Periferija'])
       .withMessage('Nevažeća vrsta imovine'),
     query('status')
       .optional()
-      .isIn(['Active', 'Inactive', 'Maintenance', 'Retired'])
+      .isIn(['Aktivno', 'Neaktivno', 'Održavanje', 'Otpisano'])
       .withMessage('Nevažeći status'),
     query('location').optional().isString().withMessage('Nevažeća lokacija'),
     query('page').optional().isInt({ min: 1 }).withMessage('Nevažeći broj stranice'),
@@ -76,50 +76,50 @@ router.post(
     body('type')
       .notEmpty()
       .withMessage('Vrsta imovine je obavezna')
-      .isIn(['Hardver', 'Softver', 'Network', 'Peripheral'])
+      .isIn(['Hardver', 'Softver', 'Mrežna oprema', 'Periferija'])
       .withMessage('Nevažeća vrsta imovine'),
     body('status')
       .notEmpty()
       .withMessage('Status je obavezan')
-      .isIn(['Active', 'Inactive', 'Maintenance', 'Retired'])
+      .isIn(['Aktivno', 'Neaktivno', 'Održavanje', 'Otpisano'])
       .withMessage('Nevažeći status'),
     body('serialNumber')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isLength({ max: 100 })
       .withMessage('Serijski broj ne smije biti duži od 100 znakova'),
     body('model')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isLength({ max: 100 })
       .withMessage('Model ne smije biti duži od 100 znakova'),
     body('manufacturer')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isLength({ max: 100 })
       .withMessage('Proizvođač ne smije biti duži od 100 znakova'),
     body('location')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isLength({ max: 255 })
       .withMessage('Lokacija ne smije biti duža od 255 znakova'),
     body('purchaseDate')
-      .optional()
+      .optional({ checkFalsy: true })
       .isISO8601()
       .withMessage('Nevažeći datum kupnje'),
     body('warrantyExpiry')
-      .optional()
+      .optional({ checkFalsy: true })
       .isISO8601()
       .withMessage('Nevažeći datum isteka jamstva'),
     body('notes')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isString()
       .withMessage('Bilješke moraju biti tekst'),
     body('assignedTo')
-      .optional()
+      .optional({ checkFalsy: true })
       .custom((value) => {
-        if (value === null || value === '') return true;
+        if (value === null || value === '' || value === undefined) return true;
         // Basic UUID v4 format check
         const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
         if (!uuidRegex.test(value)) {
@@ -168,49 +168,49 @@ router.put(
       .withMessage('Naziv ne smije biti duži od 255 znakova'),
     body('type')
       .optional()
-      .isIn(['Hardver', 'Softver', 'Network', 'Peripheral'])
+      .isIn(['Hardver', 'Softver', 'Mrežna oprema', 'Periferija'])
       .withMessage('Nevažeća vrsta imovine'),
     body('status')
       .optional()
-      .isIn(['Active', 'Inactive', 'Maintenance', 'Retired'])
+      .isIn(['Aktivno', 'Neaktivno', 'Održavanje', 'Otpisano'])
       .withMessage('Nevažeći status'),
     body('serialNumber')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isLength({ max: 100 })
       .withMessage('Serijski broj ne smije biti duži od 100 znakova'),
     body('model')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isLength({ max: 100 })
       .withMessage('Model ne smije biti duži od 100 znakova'),
     body('manufacturer')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isLength({ max: 100 })
       .withMessage('Proizvođač ne smije biti duži od 100 znakova'),
     body('location')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isLength({ max: 255 })
       .withMessage('Lokacija ne smije biti duža od 255 znakova'),
     body('purchaseDate')
-      .optional()
+      .optional({ checkFalsy: true })
       .isISO8601()
       .withMessage('Nevažeći datum kupnje'),
     body('warrantyExpiry')
-      .optional()
+      .optional({ checkFalsy: true })
       .isISO8601()
       .withMessage('Nevažeći datum isteka jamstva'),
     body('notes')
-      .optional()
+      .optional({ checkFalsy: true })
       .trim()
       .isString()
       .withMessage('Bilješke moraju biti tekst'),
     body('assignedTo')
-      .optional()
+      .optional({ checkFalsy: true })
       .custom((value) => {
-        if (value === null || value === '') return true;
+        if (value === null || value === '' || value === undefined) return true;
         // Basic UUID v4 format check
         const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
         if (!uuidRegex.test(value)) {

@@ -92,12 +92,86 @@ export async function recordStatusChange(ticketId, userId, oldStatus, newStatus)
  * @returns {Promise<Object>} Created history entry
  */
 export async function recordAssignmentChange(ticketId, userId, oldAssigneeId, newAssigneeId) {
+  // Fetch user names for assignee IDs
+  let oldAssigneeName = 'Nije postavljeno';
+  let newAssigneeName = 'Nije postavljeno';
+
+  if (oldAssigneeId) {
+    const { data: oldUser } = await supabase
+      .from('users')
+      .select('first_name, last_name')
+      .eq('id', oldAssigneeId)
+      .single();
+    
+    if (oldUser) {
+      oldAssigneeName = `${oldUser.first_name} ${oldUser.last_name}`;
+    }
+  }
+
+  if (newAssigneeId) {
+    const { data: newUser } = await supabase
+      .from('users')
+      .select('first_name, last_name')
+      .eq('id', newAssigneeId)
+      .single();
+    
+    if (newUser) {
+      newAssigneeName = `${newUser.first_name} ${newUser.last_name}`;
+    }
+  }
+
   return createTicketHistory({
     ticketId,
     userId,
     action: 'assigned',
-    oldValue: oldAssigneeId || 'Unassigned',
-    newValue: newAssigneeId || 'Unassigned',
+    oldValue: oldAssigneeName,
+    newValue: newAssigneeName,
+  });
+}
+
+/**
+ * Record an asset change in ticket history
+ * @param {string} ticketId - Ticket UUID
+ * @param {string} userId - User making the change
+ * @param {string|null} oldAssetId - Previous asset ID
+ * @param {string|null} newAssetId - New asset ID
+ * @returns {Promise<Object>} Created history entry
+ */
+export async function recordAssetChange(ticketId, userId, oldAssetId, newAssetId) {
+  // Fetch asset names for asset IDs
+  let oldAssetName = 'Nije postavljeno';
+  let newAssetName = 'Nije postavljeno';
+
+  if (oldAssetId) {
+    const { data: oldAsset } = await supabase
+      .from('assets')
+      .select('name')
+      .eq('id', oldAssetId)
+      .single();
+    
+    if (oldAsset) {
+      oldAssetName = oldAsset.name;
+    }
+  }
+
+  if (newAssetId) {
+    const { data: newAsset } = await supabase
+      .from('assets')
+      .select('name')
+      .eq('id', newAssetId)
+      .single();
+    
+    if (newAsset) {
+      newAssetName = newAsset.name;
+    }
+  }
+
+  return createTicketHistory({
+    ticketId,
+    userId,
+    action: 'asset_updated',
+    oldValue: oldAssetName,
+    newValue: newAssetName,
   });
 }
 

@@ -8,10 +8,10 @@ import StatusBadge from './StatusBadge';
 
 describe('StatusBadge Component', () => {
   describe('Status badges', () => {
-    it('renders Nova status badge', () => {
-      render(<StatusBadge status="Nova" />);
-      expect(screen.getByText('Nova')).toBeInTheDocument();
-      expect(screen.getByText('Nova')).toHaveClass('text-blue-300');
+    it('renders Novi status badge', () => {
+      render(<StatusBadge status="Novi" />);
+      expect(screen.getByText('Novi')).toBeInTheDocument();
+      expect(screen.getByText('Novi')).toHaveClass('text-blue-300');
     });
 
     it('renders U radu status badge', () => {
@@ -26,16 +26,16 @@ describe('StatusBadge Component', () => {
       expect(screen.getByText('Na čekanju')).toHaveClass('text-orange-300');
     });
 
-    it('renders Riješena status badge', () => {
-      render(<StatusBadge status="Riješena" />);
-      expect(screen.getByText('Riješena')).toBeInTheDocument();
-      expect(screen.getByText('Riješena')).toHaveClass('text-green-300');
+    it('renders Riješen status badge', () => {
+      render(<StatusBadge status="Riješen" />);
+      expect(screen.getByText('Riješen')).toBeInTheDocument();
+      expect(screen.getByText('Riješen')).toHaveClass('text-green-300');
     });
 
-    it('renders Zatvorena status badge', () => {
-      render(<StatusBadge status="Zatvorena" />);
-      expect(screen.getByText('Zatvorena')).toBeInTheDocument();
-      expect(screen.getByText('Zatvorena')).toHaveClass('text-gray-300');
+    it('renders Zatvoren status badge', () => {
+      render(<StatusBadge status="Zatvoren" />);
+      expect(screen.getByText('Zatvoren')).toBeInTheDocument();
+      expect(screen.getByText('Zatvoren')).toHaveClass('text-gray-300');
     });
   });
 
@@ -81,8 +81,8 @@ describe('StatusBadge Component', () => {
 
   describe('Badge styling', () => {
     it('applies common badge classes', () => {
-      render(<StatusBadge status="Nova" />);
-      const badge = screen.getByText('Nova');
+      render(<StatusBadge status="Novi" />);
+      const badge = screen.getByText('Novi');
       expect(badge).toHaveClass('inline-flex');
       expect(badge).toHaveClass('items-center');
       expect(badge).toHaveClass('px-2.5');

@@ -28,10 +28,10 @@ const AssetFilters = ({ onFilterChange, initialFilters = {} }) => {
 
   const statusOptions = [
     { value: '', label: 'Svi statusi' },
-    { value: 'Active', label: 'Aktivno' },
-    { value: 'Inactive', label: 'Neaktivno' },
-    { value: 'Maintenance', label: 'Održavanje' },
-    { value: 'Retired', label: 'Otpisano' },
+    { value: 'Aktivno', label: 'Aktivno' },
+    { value: 'Neaktivno', label: 'Neaktivno' },
+    { value: 'Održavanje', label: 'Održavanje' },
+    { value: 'Otpisano', label: 'Otpisano' },
   ];
 
   const handleFilterChange = (field, value) => {

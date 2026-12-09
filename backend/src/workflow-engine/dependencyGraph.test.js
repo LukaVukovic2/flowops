@@ -247,7 +247,7 @@ describe('Workflow Dependency Graph', () => {
           trigger_type: 'ticket_status_changed',
           trigger_config: { toStatus: 'Riješena' },
           actions: [
-            { type: 'update_ticket_status', config: { newStatus: 'Nova' } }
+            { type: 'update_ticket_status', config: { newStatus: 'Novi' } }
           ]
         }
       ];

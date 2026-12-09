@@ -325,4 +325,136 @@ router.get('/me', authMiddleware, async (req, res) => {
   }
 });
 
+/**
+ * PUT /api/v1/auth/change-password
+ * Change user password
+ * Access: Authenticated
+ */
+router.put(
+  '/change-password',
+  authMiddleware,
+  authRateLimiter,
+  [
+    body('currentPassword')
+      .exists()
+      .withMessage('Trenutna lozinka je obavezna'),
+    body('newPassword')
+      .exists()
+      .withMessage('Nova lozinka je obavezna'),
+    body('confirmPassword')
+      .exists()
+      .withMessage('Potvrda lozinke je obavezna')
+      .custom((value, { req }) => value === req.body.newPassword)
+      .withMessage('Potvrda lozinke se ne podudara s novom lozinkom')
+  ],
+  async (req, res) => {
+    try {
+      // Validate request
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({
+          error: 'Greška validacije',
+          message: errors.array()[0].msg,
+          errors: errors.array()
+        });
+      }
+
+      const { userId } = req.user;
+      const { currentPassword, newPassword } = req.body;
+
+      // Fetch user with password hash
+      const { data: user, error: findError } = await supabase
+        .from('users')
+        .select('id, email, password_hash, is_active')
+        .eq('id', userId)
+        .single();
+
+      if (findError || !user) {
+        return res.status(404).json({
+          error: 'Korisnik nije pronađen',
+          message: 'Korisnički profil nije pronađen'
+        });
+      }
+
+      // Check if user is active
+      if (!user.is_active) {
+        return res.status(401).json({
+          error: 'Račun deaktiviran',
+          message: 'Vaš korisnički račun je deaktiviran'
+        });
+      }
+
+      // Verify current password
+      const isCurrentPasswordValid = await verifyPassword(currentPassword, user.password_hash);
+
+      if (!isCurrentPasswordValid) {
+        return res.status(401).json({
+          error: 'Neispravna trenutna lozinka',
+          message: 'Trenutna lozinka nije ispravna'
+        });
+      }
+
+      // Check if new password is different from current
+      const isSamePassword = await verifyPassword(newPassword, user.password_hash);
+      if (isSamePassword) {
+        return res.status(400).json({
+          error: 'Neispravna nova lozinka',
+          message: 'Nova lozinka mora biti različita od trenutne lozinke'
+        });
+      }
+
+      // Validate new password complexity
+      const passwordValidation = validatePasswordComplexity(newPassword);
+      if (!passwordValidation.isValid) {
+        return res.status(400).json({
+          error: 'Greška validacije lozinke',
+          message: passwordValidation.errors[0],
+          errors: passwordValidation.errors
+        });
+      }
+
+      // Hash new password
+      const newPasswordHash = await hashPassword(newPassword);
+
+      // Update password
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({ 
+          password_hash: newPasswordHash,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', userId);
+
+      if (updateError) {
+        console.error('Password update error:', updateError);
+        return res.status(500).json({
+          error: 'Greška pri ažuriranju lozinke',
+          message: 'Došlo je do greške prilikom ažuriranja lozinke'
+        });
+      }
+
+      // Log password change in audit log
+      await supabase
+        .from('audit_logs')
+        .insert({
+          user_id: userId,
+          action: 'password_change',
+          resource_type: 'user',
+          resource_id: userId,
+          details: { email: user.email }
+        });
+
+      res.status(200).json({
+        message: 'Lozinka je uspješno promijenjena'
+      });
+    } catch (error) {
+      console.error('Change password error:', error);
+      res.status(500).json({
+        error: 'Interna greška poslužitelja',
+        message: 'Došlo je do greške prilikom promjene lozinke'
+      });
+    }
+  }
+);
+
 export default router;

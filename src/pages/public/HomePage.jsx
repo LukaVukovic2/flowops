@@ -176,7 +176,7 @@ function HomePage() {
             onClick={() => navigate('/register')}
             className="bg-white hover:bg-gray-100 text-blue-600 px-8 py-4 rounded-lg text-lg font-semibold transition-all transform hover:scale-105 shadow-lg"
           >
-            Kreiraj Račun Sada
+            Kreirajte račun sada
           </button>
         </div>
       </section>

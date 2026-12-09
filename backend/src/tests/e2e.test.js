@@ -203,7 +203,7 @@ describe('FlowOps E2E Tests', () => {
 
       expect(response.body).toHaveProperty('id');
       expect(response.body.title).toBe(ticketData.title);
-      expect(response.body.status).toBe('Nova'); // New tickets start with status "Nova"
+      expect(response.body.status).toBe('Novi'); // New tickets start with status "Novi"
       expect(response.body.creator_id).toBe(testUsers.registeredUser.id);
 
       testTicketId = response.body.id;
@@ -220,7 +220,7 @@ describe('FlowOps E2E Tests', () => {
       
       const createdTicket = response.body.tickets.find(t => t.id === testTicketId);
       expect(createdTicket).toBeDefined();
-      expect(createdTicket.status).toBe('Nova');
+      expect(createdTicket.status).toBe('Novi');
     });
 
     it('should allow Registrirani_Korisnik to view their ticket details', async () => {
@@ -253,7 +253,7 @@ describe('FlowOps E2E Tests', () => {
         .insert({
           title: 'Drugi tiket',
           description: 'Test tiket',
-          status: 'Nova',
+          status: 'Novi',
           priority: 'Niska',
           creator_id: anotherUser.id
         })
@@ -337,15 +337,15 @@ describe('FlowOps E2E Tests', () => {
 
     it('should support filtering tickets by status', async () => {
       const response = await request(app)
-        .get('/api/v1/tickets?status=Nova')
+        .get('/api/v1/tickets?status=Novi')
         .set('Authorization', `Bearer ${authTokens.registeredUser}`)
         .expect(200);
 
       expect(Array.isArray(response.body.tickets)).toBe(true);
       
-      // All returned tickets should have status "Nova"
+      // All returned tickets should have status "Novi"
       response.body.tickets.forEach(ticket => {
-        expect(['Nova', 'U radu']).toContain(ticket.status);
+        expect(['Novi', 'U radu']).toContain(ticket.status);
       });
     });
   });

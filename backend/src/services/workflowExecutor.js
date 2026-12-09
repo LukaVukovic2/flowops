@@ -316,18 +316,30 @@ async function executeCreateAnnouncement(config, ticket) {
     throw new Error('announcementTitle and announcementContent are required');
   }
 
-  // Create announcement
+  // Find first admin user to be the author of the announcement
+  const admins = await userModel.getUsers({ role: 'Administrator', limit: 1 });
+  if (!admins.users || admins.users.length === 0) {
+    throw new Error('No administrator user found to create announcement');
+  }
+  
+  const authorId = admins.users[0].id;
+
+  // Create announcement with title and content from workflow config (not from ticket)
   const announcement = await announcementModel.createAnnouncement({
     title: announcementTitle,
     content: announcementContent,
-    categoryId: categoryId || null,
-    isPublished: autoPublish || false,
-    createdBy: 'workflow-system' // System-created
+    authorId: authorId,
+    categoryId: categoryId || null
   });
 
-  logger.info(`Created announcement ${announcement.id} from ticket ${ticket.id}`);
+  // Auto-publish if requested
+  if (autoPublish) {
+    await announcementModel.publishAnnouncement(announcement.id);
+  }
 
-  return { announcementId: announcement.id, ticketId: ticket.id };
+  logger.info(`Created announcement ${announcement.id} from ticket ${ticket.id}${autoPublish ? ' (auto-published)' : ''}`);
+
+  return { announcementId: announcement.id, ticketId: ticket.id, autoPublished: autoPublish };
 }
 
 /**

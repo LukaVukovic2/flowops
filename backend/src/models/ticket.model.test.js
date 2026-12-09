@@ -48,7 +48,7 @@ describe('Ticket Model', () => {
       assert.ok(ticket);
       assert.strictEqual(ticket.title, ticketData.title);
       assert.strictEqual(ticket.description, ticketData.description);
-      assert.strictEqual(ticket.status, 'Nova'); // Should auto-assign "Nova" status
+      assert.strictEqual(ticket.status, 'Novi'); // Should auto-assign "Novi" status
       assert.strictEqual(ticket.creator_id, testUserId);
       assert.ok(ticket.id);
       assert.ok(ticket.created_at);
@@ -68,7 +68,7 @@ describe('Ticket Model', () => {
 
       assert.ok(ticket);
       assert.strictEqual(ticket.priority, 'Visoka');
-      assert.strictEqual(ticket.status, 'Nova');
+      assert.strictEqual(ticket.status, 'Novi');
     });
 
     it('should handle timestamps in UTC', async () => {
@@ -118,12 +118,12 @@ describe('Ticket Model', () => {
     });
 
     it('should filter tickets by status', async () => {
-      const result = await TicketModel.getTickets({ status: 'Nova' });
+      const result = await TicketModel.getTickets({ status: 'Novi' });
 
       assert.ok(result);
       assert.ok(result.tickets.length > 0);
       result.tickets.forEach((ticket) => {
-        assert.strictEqual(ticket.status, 'Nova');
+        assert.strictEqual(ticket.status, 'Novi');
       });
     });
 

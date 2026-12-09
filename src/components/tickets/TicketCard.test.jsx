@@ -18,7 +18,7 @@ describe('TicketCard Component', () => {
   const mockTicket = {
     id: '123',
     title: 'Server nije dostupan',
-    status: 'Nova',
+    status: 'Novi',
     priority: 'Visoka',
     createdAt: '2024-01-15T10:30:00Z',
     updatedAt: '2024-01-15T11:00:00Z',
@@ -39,7 +39,7 @@ describe('TicketCard Component', () => {
 
   it('renders status badge', () => {
     render(<TicketCard ticket={mockTicket} />);
-    expect(screen.getByText('Nova')).toBeInTheDocument();
+    expect(screen.getByText('Novi')).toBeInTheDocument();
   });
 
   it('renders priority badge when priority is provided', () => {
@@ -52,7 +52,7 @@ describe('TicketCard Component', () => {
     render(<TicketCard ticket={ticketWithoutPriority} />);
     
     // Status badge should still exist
-    expect(screen.getByText('Nova')).toBeInTheDocument();
+    expect(screen.getByText('Novi')).toBeInTheDocument();
     // Priority should not exist
     const badges = screen.getAllByText(/Nova|Visoka/);
     expect(badges).toHaveLength(1); // Only status badge

@@ -145,7 +145,7 @@ export const createTicket = asyncHandler(async (req, res) => {
       ticketId: ticket.id,
       userId: user.userId,
       action: 'created',
-      newValue: JSON.stringify({ title, description, status: 'Nova', priority }),
+      newValue: JSON.stringify({ title, description, status: 'Novo', priority }),
     });
 
     logger.info(`Ticket created: ${ticket.id} by user ${user.userId}`);
@@ -268,15 +268,25 @@ export const updateTicket = asyncHandler(async (req, res) => {
   if (priority !== undefined && priority !== existingTicket.priority) {
     changes.push({ field: 'priority', oldValue: existingTicket.priority, newValue: priority });
   }
+
+  // Handle assignee change separately to show names instead of IDs
   if (assigneeId !== undefined && assigneeId !== existingTicket.assignee_id) {
-    changes.push({
-      field: 'assignee',
-      oldValue: existingTicket.assignee_id,
-      newValue: assigneeId,
-    });
+    await ticketHistoryModel.recordAssignmentChange(
+      id,
+      user.userId,
+      existingTicket.assignee_id,
+      assigneeId
+    );
   }
+
+  // Handle asset change separately to show asset names instead of IDs
   if (assetId !== undefined && assetId !== existingTicket.asset_id) {
-    changes.push({ field: 'asset', oldValue: existingTicket.asset_id, newValue: assetId });
+    await ticketHistoryModel.recordAssetChange(
+      id,
+      user.userId,
+      existingTicket.asset_id,
+      assetId
+    );
   }
 
   // Record each change in history
@@ -472,4 +482,32 @@ export const createTicketComment = asyncHandler(async (req, res) => {
   logger.info(`Comment added to ticket ${id} by user ${user.userId}`);
 
   res.status(201).json(comment);
+});
+
+/**
+ * DELETE /api/v1/tickets/:id
+ * Delete a ticket
+ * Requirements: 2.10, 20.7 - Only Administrator can delete tickets
+ */
+export const deleteTicket = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const user = req.user;
+
+  // Fetch existing ticket
+  const existingTicket = await ticketModel.getTicketById(id);
+
+  if (!existingTicket) {
+    throw new NotFoundError('Tiket');
+  }
+
+  // Only Administrator can delete tickets
+  if (user.role !== 'Administrator') {
+    throw new AuthorizationError('Samo administratori mogu brisati tikete');
+  }
+
+  await ticketModel.deleteTicket(id);
+
+  logger.info(`Ticket deleted: ${id} by user ${user.userId}`);
+
+  res.status(204).send();
 });

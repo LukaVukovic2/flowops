@@ -168,7 +168,7 @@ describe('Frontend E2E Tests', () => {
             id: 1,
             title: 'Problem sa pisačem',
             description: 'Pisač ne radi',
-            status: 'Nova',
+            status: 'Novi',
             priority: 'Visoka',
             creator_id: 1,
             created_at: new Date().toISOString()
@@ -200,7 +200,7 @@ describe('Frontend E2E Tests', () => {
       });
 
       // Check for Croatian status badges
-      expect(screen.getByText('Nova')).toBeInTheDocument();
+      expect(screen.getByText('Novi')).toBeInTheDocument();
       expect(screen.getByText('U radu')).toBeInTheDocument();
     });
 
@@ -223,14 +223,14 @@ describe('Frontend E2E Tests', () => {
       const statusFilter = screen.getByLabelText(/status/i);
       await user.click(statusFilter);
       
-      // Select "Nova" status
-      const novaOption = screen.getByRole('option', { name: /nova/i });
-      await user.click(novaOption);
+      // Select "Novi" status
+      const noviOption = screen.getByRole('option', { name: /novi/i });
+      await user.click(noviOption);
 
       // Should call API with filter
       await waitFor(() => {
         expect(getTickets).toHaveBeenCalledWith(
-          expect.objectContaining({ status: 'Nova' })
+          expect.objectContaining({ status: 'Novi' })
         );
       });
     });
@@ -277,7 +277,7 @@ describe('Frontend E2E Tests', () => {
         id: 3,
         title: 'Novi problem',
         description: 'Opis problema',
-        status: 'Nova',
+        status: 'Novi',
         priority: 'Visoka'
       });
 
@@ -312,7 +312,7 @@ describe('Frontend E2E Tests', () => {
       getTicket.mockResolvedValue({
         id: 1,
         title: 'Problem sa pisačem',
-        status: 'Nova'
+        status: 'Novi'
       });
 
       getTicketComments.mockResolvedValue([

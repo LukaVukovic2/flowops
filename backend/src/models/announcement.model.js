@@ -168,10 +168,10 @@ export async function getAnnouncements(filters = {}) {
       query = query.eq('author_id', authorId);
     }
 
-    // Apply pagination and ordering (reverse chronological by published_at, then created_at)
+    // Apply pagination and ordering (reverse chronological by created_at for best UX)
+    // This ensures newest announcements (both published and drafts) appear first
     const offset = (page - 1) * limit;
     query = query
-      .order('published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
 

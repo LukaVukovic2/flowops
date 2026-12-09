@@ -48,7 +48,7 @@ export const ticketSchema = z.object({
  */
 export const ticketStatusSchema = z.object({
   status: z
-    .enum(['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'], {
+    .enum(['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'], {
       errorMap: () => ({ message: 'Odaberite valjani status' })
     })
 });

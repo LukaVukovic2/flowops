@@ -15,10 +15,10 @@ const TicketStatsCard = ({ ticketStats, compact = false }) => {
 
   const { total, byStatus } = ticketStats;
 
-  // Status configurations with Croatian labels and colors
+  // Status configurations with Croatian labels and colors - masculine form
   const statusConfig = {
-    'Novo': { 
-      label: 'Novo', 
+    'Novi': { 
+      label: 'Novi', 
       bgColor: 'bg-blue-500', 
       icon: Clock 
     },
@@ -32,13 +32,13 @@ const TicketStatsCard = ({ ticketStats, compact = false }) => {
       bgColor: 'bg-orange-500', 
       icon: PauseCircle 
     },
-    'Riješeno': { 
-      label: 'Riješeno', 
+    'Riješen': { 
+      label: 'Riješen', 
       bgColor: 'bg-green-500', 
       icon: CheckCircle 
     },
-    'Zatvoreno': { 
-      label: 'Zatvoreno', 
+    'Zatvoren': { 
+      label: 'Zatvoren', 
       bgColor: 'bg-gray-500', 
       icon: XCircle 
     }

@@ -59,7 +59,7 @@ describe('Dashboard Service', () => {
     it('fetches recent activity with default limit', async () => {
       const mockActivity = {
         recentTickets: [
-          { id: '1', title: 'Test ticket', status: 'Nova' }
+          { id: '1', title: 'Test ticket', status: 'Novi' }
         ],
         recentAnnouncements: [
           { id: '1', title: 'Test announcement' }

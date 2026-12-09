@@ -122,11 +122,11 @@ describe('DashboardPage - Role-based Content', () => {
         tickets: {
           total: 3,
           byStatus: {
-            'Nova': 1,
+            'Novi': 1,
             'U radu': 1,
             'Na čekanju': 0,
-            'Riješena': 1,
-            'Zatvorena': 0
+            'Riješen': 1,
+            'Zatvoren': 0
           }
         },
         announcements: {
@@ -148,7 +148,7 @@ describe('DashboardPage - Role-based Content', () => {
           {
             id: '1',
             title: 'Moj tiket',
-            status: 'Nova',
+            status: 'Novi',
             created_at: new Date().toISOString(),
             creator: { first_name: 'Ana', last_name: 'Kovač' }
           }
@@ -182,7 +182,7 @@ describe('DashboardPage - Role-based Content', () => {
       dashboardService.getDashboardStats.mockResolvedValue({
         tickets: {
           total: 3,
-          byStatus: { 'Nova': 1, 'U radu': 1, 'Na čekanju': 0, 'Riješena': 1, 'Zatvorena': 0 }
+          byStatus: { 'Novi': 1, 'U radu': 1, 'Na čekanju': 0, 'Riješen': 1, 'Zatvoren': 0 }
         },
         announcements: {
           total: 5,
@@ -214,11 +214,11 @@ describe('DashboardPage - Role-based Content', () => {
         tickets: {
           total: 10,
           byStatus: {
-            'Nova': 3,
+            'Novi': 3,
             'U radu': 4,
             'Na čekanju': 1,
-            'Riješena': 2,
-            'Zatvorena': 0
+            'Riješen': 2,
+            'Zatvoren': 0
           }
         },
         announcements: {
@@ -293,11 +293,11 @@ describe('DashboardPage - Role-based Content', () => {
         tickets: {
           total: 50,
           byStatus: {
-            'Nova': 10,
+            'Novi': 10,
             'U radu': 20,
             'Na čekanju': 5,
-            'Riješena': 10,
-            'Zatvorena': 5
+            'Riješen': 10,
+            'Zatvoren': 5
           }
         },
         announcements: {

@@ -79,7 +79,7 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
       loadTechnicians();
     }
     loadUserAssets();
-  }, [canAssign]);
+  }, [canAssign, ticket?.assetId]); // Add ticket.assetId as dependency
 
   const loadUserAssets = async () => {
     try {
@@ -91,11 +91,27 @@ const TicketForm = ({ ticket = null, onSubmit, onCancel, isLoading = false }) =>
         : '/assets';
       
       const response = await apiClient.get(endpoint, {
-        params: { limit: 100, status: 'Active' }
+        params: { limit: 100 } // Remove status filter to avoid validation error
       });
       
       const data = response.data?.data || response.data;
-      const assetsList = data.assets || [];
+      let assetsList = data.assets || [];
+      
+      // If editing a ticket with an existing asset, fetch and include it if not already in the list
+      if (ticket?.assetId && !assetsList.find(a => a.id === ticket.assetId)) {
+        try {
+          const assetResponse = await apiClient.get(`/assets/${ticket.assetId}`);
+          const existingAsset = assetResponse.data?.data || assetResponse.data;
+          if (existingAsset) {
+            // Add the existing asset to the beginning of the list
+            assetsList = [existingAsset, ...assetsList];
+          }
+        } catch (assetError) {
+          console.error('Failed to load existing asset:', assetError);
+          // Continue without the existing asset
+        }
+      }
+      
       setAssets(assetsList);
     } catch (error) {
       console.error('Failed to load assets:', error);

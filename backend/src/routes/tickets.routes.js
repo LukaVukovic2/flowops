@@ -233,4 +233,18 @@ router.post(
   ticketsController.createTicketComment
 );
 
+/**
+ * DELETE /api/v1/tickets/:id
+ * Delete a ticket
+ * Access: Administrator only
+ */
+router.delete(
+  '/:id',
+  authMiddleware,
+  requireRole('Administrator'),
+  [param('id').isUUID().withMessage('Nevažeći ID tiketa')],
+  validate,
+  ticketsController.deleteTicket
+);
+
 export default router;

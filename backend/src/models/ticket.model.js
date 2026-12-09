@@ -28,7 +28,7 @@ export async function createTicket(ticketData) {
       {
         title,
         description,
-        status: 'Nova', // Auto-assign status "Nova" as per requirements
+        status: 'Novo', // Auto-assign status "Novo" (neuter form) as per database constraint
         priority: priority || null,
         creator_id: creatorId,
         assignee_id: assigneeId || null,
@@ -225,20 +225,20 @@ export async function updateTicket(ticketId, updates) {
  * @returns {Promise<Object>} Updated ticket
  */
 export async function updateTicketStatus(ticketId, status, userId) {
-  const validStatuses = ['Nova', 'U radu', 'Na čekanju', 'Riješena', 'Zatvorena'];
+  const validStatuses = ['Novo', 'U radu', 'Na čekanju', 'Riješeno', 'Zatvoreno'];
   if (!validStatuses.includes(status)) {
     throw new Error(`Invalid status: ${status}`);
   }
 
   const updateData = { status };
 
-  // Set resolved_at when status changes to "Riješena"
-  if (status === 'Riješena') {
+  // Set resolved_at when status changes to "Riješeno"
+  if (status === 'Riješeno') {
     updateData.resolved_at = new Date().toISOString();
   }
 
-  // Set closed_at when status changes to "Zatvorena"
-  if (status === 'Zatvorena') {
+  // Set closed_at when status changes to "Zatvoreno"
+  if (status === 'Zatvoreno') {
     updateData.closed_at = new Date().toISOString();
   }
 

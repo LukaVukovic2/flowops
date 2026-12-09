@@ -8,6 +8,8 @@ import React, { memo } from 'react';
 import { Package, MapPin, Calendar, Hash, User } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter.js';
 import Badge from '../common/Badge.jsx';
+import AssetTypeBadge from './AssetTypeBadge.jsx';
+import AssetStatusBadge from './AssetStatusBadge.jsx';
 
 const AssetCard = memo(({ asset, onClick, showActions = true }) => {
   const {
@@ -22,22 +24,6 @@ const AssetCard = memo(({ asset, onClick, showActions = true }) => {
     manufacturer,
     assigned_to_user
   } = asset;
-
-  // Map status to badge variant
-  const statusVariant = {
-    'Active': 'success',
-    'Inactive': 'default',
-    'Maintenance': 'warning',
-    'Retired': 'danger'
-  }[status] || 'default';
-
-  // Map type to badge color
-  const typeVariant = {
-    'Hardver': 'info',
-    'Softver': 'success',
-    'Mreža': 'warning',
-    'Periferija': 'default'
-  }[type] || 'default';
 
   // Check if warranty is expiring soon or expired
   const warrantyStatus = warranty_expiry ? (() => {
@@ -59,15 +45,9 @@ const AssetCard = memo(({ asset, onClick, showActions = true }) => {
         {/* Header with badges */}
         <div className="flex items-start justify-between mb-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={typeVariant}>{type}</Badge>
-            <Badge variant={statusVariant}>{status}</Badge>
+            <AssetTypeBadge type={type} />
+            <AssetStatusBadge status={status} />
           </div>
-          
-          {warrantyStatus && (
-            <Badge variant={warrantyStatus.variant} size="small">
-              {`Jamstvo ${warrantyStatus.text === 'Aktivna' ? '+' : '-'}`}
-            </Badge>
-          )}
         </div>
 
         {/* Asset Name */}
